@@ -1,0 +1,134 @@
+<div align="center">
+
+# HelpNest
+
+**Multi-tenant helpdesk and customer support SaaS.**
+Shared inbox, SLAs, canned replies and reporting for support teams.
+
+![CI](https://github.com/junaid1109/helpnest/actions/workflows/ci.yml/badge.svg)
+![PHP](https://img.shields.io/badge/PHP-8.3%2B-777bb4)
+![Laravel](https://img.shields.io/badge/Laravel-13-ff2d20)
+![Vue](https://img.shields.io/badge/Vue-3-42b883)
+![License](https://img.shields.io/badge/license-MIT-blue)
+
+</div>
+
+---
+
+## Overview
+
+HelpNest lets a company create a **workspace**, invite its support **agents**, and handle customer
+**tickets** with priorities, SLAs, internal notes, tags and canned replies. Every workspace is fully
+isolated, with role based access for owners, admins and agents.
+
+> Screenshots coming soon.
+
+## Features
+
+| Area | Status |
+| --- | --- |
+| Token authentication (register, login, logout, profile) | ✅ |
+| Multi-tenant workspaces with roles (owner, admin, agent) | ✅ |
+| Team management (change role, remove member) | ✅ |
+| Vue 3 app shell with workspace switcher | ✅ |
+| Tickets, conversations and internal notes | 🚧 |
+| Tags, canned replies, bulk actions | 🚧 |
+| SLA policies and breach alerts | 🚧 |
+| Customer portal and inbound email | 🚧 |
+| Reporting dashboard | 🚧 |
+| Plans, usage limits and billing | 🚧 |
+
+See [ROADMAP.md](ROADMAP.md) for the full plan.
+
+## Tech stack
+
+**API** (`backend/`)
+- Laravel 13, PHP 8.3+
+- Laravel Sanctum token auth
+- Service classes, Form Requests, Policies and API Resources
+- PHPUnit feature and unit tests, Laravel Pint
+
+**Web app** (`frontend/`)
+- Vue 3 with `<script setup>` and TypeScript
+- Vite, Pinia, Vue Router
+- Tailwind CSS v4
+- Vitest and Vue Test Utils, ESLint, oxlint, Prettier
+
+## Architecture
+
+```
+helpnest/
+├── backend/                  Laravel REST API (/api/v1)
+│   ├── app/Enums             Domain enums (WorkspaceRole, ...)
+│   ├── app/Http/Controllers  Thin controllers, versioned under Api/V1
+│   ├── app/Http/Requests     Validation and authorization
+│   ├── app/Http/Resources    JSON response shapes
+│   ├── app/Policies          Tenant aware authorization
+│   ├── app/Services          Business logic
+│   └── tests/                Feature and unit tests
+├── frontend/                 Vue 3 SPA
+│   ├── src/lib               HTTP client and helpers
+│   ├── src/services          Typed API calls
+│   ├── src/stores            Pinia stores
+│   ├── src/layouts           Auth and app layouts
+│   └── src/views             Pages
+└── .github/workflows         CI for both apps
+```
+
+Tenancy works by workspace slug in the URL (`/api/v1/workspaces/{slug}/...`). Policies return
+`404` to non-members so other tenants' data is never revealed.
+
+## Getting started
+
+Requirements: PHP 8.3+, Composer, Node 22+.
+
+```bash
+git clone https://github.com/junaid1109/helpnest.git
+cd helpnest
+
+# API
+cd backend
+composer install
+cp .env.example .env
+php artisan key:generate
+touch database/database.sqlite
+php artisan migrate
+php artisan serve            # http://localhost:8000
+
+# Web app (new terminal)
+cd frontend
+cp .env.example .env
+npm install
+npm run dev                  # http://localhost:5173
+```
+
+## API
+
+All endpoints are prefixed with `/api/v1` and return JSON. Authenticated routes need
+`Authorization: Bearer <token>`.
+
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| POST | `/auth/register` | Create an account and first workspace |
+| POST | `/auth/login` | Get an API token |
+| GET | `/auth/me` | Current user and their workspaces |
+| POST | `/auth/logout` | Revoke the current token |
+| GET | `/workspaces` | Workspaces you belong to |
+| POST | `/workspaces` | Create a workspace |
+| GET | `/workspaces/{slug}` | Workspace details |
+| PATCH | `/workspaces/{slug}` | Update name, time zone, settings (owner, admin) |
+| DELETE | `/workspaces/{slug}` | Delete workspace (owner) |
+| GET | `/workspaces/{slug}/members` | List team members |
+| PATCH | `/workspaces/{slug}/members/{id}` | Change a member's role (owner, admin) |
+| DELETE | `/workspaces/{slug}/members/{id}` | Remove a member (owner, admin) |
+
+## Testing
+
+```bash
+cd backend && php artisan test && vendor/bin/pint --test
+cd frontend && npx vitest run && npm run type-check
+```
+
+## License
+
+MIT. See [LICENSE](LICENSE).
