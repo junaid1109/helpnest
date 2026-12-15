@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\WorkspaceController;
+use App\Http\Controllers\Api\V1\WorkspaceMemberController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->name('api.v1.')->group(function () {
@@ -13,6 +15,16 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::middleware('auth:sanctum')->group(function () {
             Route::get('me', [AuthController::class, 'me'])->name('me');
             Route::post('logout', [AuthController::class, 'logout'])->name('logout');
+        });
+    });
+
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::apiResource('workspaces', WorkspaceController::class);
+
+        Route::prefix('workspaces/{workspace}')->name('workspaces.')->group(function () {
+            Route::get('members', [WorkspaceMemberController::class, 'index'])->name('members.index');
+            Route::patch('members/{member}', [WorkspaceMemberController::class, 'update'])->name('members.update');
+            Route::delete('members/{member}', [WorkspaceMemberController::class, 'destroy'])->name('members.destroy');
         });
     });
 });
