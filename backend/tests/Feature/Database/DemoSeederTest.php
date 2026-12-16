@@ -1,0 +1,62 @@
+<?php
+
+namespace Tests\Feature\Database;
+
+use App\Enums\WorkspaceRole;
+use App\Models\User;
+use App\Models\Workspace;
+use Database\Seeders\DemoSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\App;
+use Tests\TestCase;
+
+class DemoSeederTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_it_creates_demo_workspaces_and_team(): void
+    {
+        $this->seed(DemoSeeder::class);
+
+        $owner = User::firstWhere('email', DemoSeeder::OWNER_EMAIL);
+        $acme = Workspace::firstWhere('slug', 'acme-support');
+
+        $this->assertNotNull($owner);
+        $this->assertSame($owner->id, $acme->owner_id);
+        $this->assertSame(WorkspaceRole::Owner, $acme->roleOf($owner));
+        $this->assertCount(4, $acme->members);
+        $this->assertSame(2, $owner->workspaces()->count());
+
+        $bilal = User::firstWhere('email', 'bilal@helpnest.test');
+        $this->assertSame(WorkspaceRole::Agent, $acme->roleOf($bilal));
+        $this->assertSame(WorkspaceRole::Admin, Workspace::firstWhere('slug', 'globex-help')->roleOf($bilal));
+    }
+
+    public function test_demo_owner_can_sign_in_with_the_documented_password(): void
+    {
+        $this->seed(DemoSeeder::class);
+
+        $this->postJson('/api/v1/auth/login', [
+            'email' => DemoSeeder::OWNER_EMAIL,
+            'password' => DemoSeeder::PASSWORD,
+        ])->assertOk()->assertJsonStructure(['token']);
+    }
+
+    public function test_it_can_run_more_than_once(): void
+    {
+        $this->seed(DemoSeeder::class);
+        $this->seed(DemoSeeder::class);
+
+        $this->assertSame(2, Workspace::count());
+        $this->assertSame(4, User::count());
+    }
+
+    public function test_it_does_nothing_in_production(): void
+    {
+        App::detectEnvironment(fn () => 'production');
+
+        $this->seed(DemoSeeder::class);
+
+        $this->assertSame(0, User::count());
+    }
+}

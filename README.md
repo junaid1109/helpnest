@@ -92,7 +92,7 @@ composer install
 cp .env.example .env
 php artisan key:generate
 touch database/database.sqlite
-php artisan migrate
+php artisan migrate --seed   # includes demo data
 php artisan serve            # http://localhost:8000
 
 # Web app (new terminal)
@@ -101,6 +101,12 @@ cp .env.example .env
 npm install
 npm run dev                  # http://localhost:5173
 ```
+
+### Demo accounts
+
+`php artisan db:seed` creates two demo workspaces (Acme Support and Globex Help Center) with a
+small team. Sign in as `demo@helpnest.test` with the password `password`. The demo seeder never
+runs in production.
 
 ## API
 
