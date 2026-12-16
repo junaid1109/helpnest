@@ -128,6 +128,18 @@ All endpoints are prefixed with `/api/v1` and return JSON. Authenticated routes 
 | PATCH | `/workspaces/{slug}/members/{id}` | Change a member's role (owner, admin) |
 | DELETE | `/workspaces/{slug}/members/{id}` | Remove a member (owner, admin) |
 
+### Errors
+
+Every error uses the same shape, with a stable `code` clients can rely on:
+
+```json
+{ "message": "The email field is required.", "code": "validation_failed", "errors": { "email": ["..."] } }
+```
+
+Codes include `unauthenticated` (401), `forbidden` (403), `not_found` (404),
+`validation_failed` (422, with `errors`), `too_many_requests` (429, with `retry_after`) and
+`server_error` (500, details hidden outside debug mode).
+
 ## Testing
 
 ```bash
