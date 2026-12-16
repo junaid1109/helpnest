@@ -27,6 +27,7 @@ class WorkspaceService
             ]);
 
             $workspace->members()->attach($owner->id, ['role' => WorkspaceRole::Owner->value]);
+            $workspace->rememberRole($owner, WorkspaceRole::Owner);
 
             return $workspace;
         });
@@ -47,6 +48,7 @@ class WorkspaceService
         $this->guardOwner($workspace, $member);
 
         $workspace->members()->updateExistingPivot($member->id, ['role' => $role->value]);
+        $workspace->rememberRole($member, $role);
     }
 
     public function removeMember(Workspace $workspace, User $member): void
@@ -54,6 +56,7 @@ class WorkspaceService
         $this->guardOwner($workspace, $member);
 
         $workspace->members()->detach($member->id);
+        $workspace->rememberRole($member, null);
     }
 
     public function uniqueSlug(string $value): string

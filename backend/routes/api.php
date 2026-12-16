@@ -19,12 +19,17 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
     });
 
     Route::middleware('auth:sanctum')->group(function () {
-        Route::apiResource('workspaces', WorkspaceController::class);
+        Route::apiResource('workspaces', WorkspaceController::class)->only(['index', 'store']);
 
-        Route::prefix('workspaces/{workspace}')->name('workspaces.')->group(function () {
-            Route::get('members', [WorkspaceMemberController::class, 'index'])->name('members.index');
-            Route::patch('members/{member}', [WorkspaceMemberController::class, 'update'])->name('members.update');
-            Route::delete('members/{member}', [WorkspaceMemberController::class, 'destroy'])->name('members.destroy');
+        // Everything below acts inside one tenant and requires membership.
+        Route::middleware('workspace.member')->group(function () {
+            Route::apiResource('workspaces', WorkspaceController::class)->only(['show', 'update', 'destroy']);
+
+            Route::prefix('workspaces/{workspace}')->name('workspaces.')->group(function () {
+                Route::get('members', [WorkspaceMemberController::class, 'index'])->name('members.index');
+                Route::patch('members/{member}', [WorkspaceMemberController::class, 'update'])->name('members.update');
+                Route::delete('members/{member}', [WorkspaceMemberController::class, 'destroy'])->name('members.destroy');
+            });
         });
     });
 });

@@ -17,6 +17,13 @@ class Workspace extends Model
     /** @use HasFactory<WorkspaceFactory> */
     use HasFactory, SoftDeletes;
 
+    /**
+     * Member roles already looked up during this request, keyed by user id.
+     *
+     * @var array<int, WorkspaceRole|null>
+     */
+    private array $resolvedRoles = [];
+
     protected function casts(): array
     {
         return [
@@ -49,13 +56,28 @@ class Workspace extends Model
 
     public function roleOf(User $user): ?WorkspaceRole
     {
-        $role = $this->members()->whereKey($user->getKey())->first()?->pivot?->role;
+        $key = $user->getKey();
 
-        return $role ? WorkspaceRole::from($role) : null;
+        if (! array_key_exists($key, $this->resolvedRoles)) {
+            $role = $this->members()->whereKey($key)->value('workspace_user.role');
+            $this->resolvedRoles[$key] = $role ? WorkspaceRole::from($role) : null;
+        }
+
+        return $this->resolvedRoles[$key];
     }
 
     public function hasMember(User $user): bool
     {
-        return $this->members()->whereKey($user->getKey())->exists();
+        return $this->roleOf($user) !== null;
+    }
+
+    public function rememberRole(User $user, ?WorkspaceRole $role): void
+    {
+        $this->resolvedRoles[$user->getKey()] = $role;
+    }
+
+    public function forgetRole(User $user): void
+    {
+        unset($this->resolvedRoles[$user->getKey()]);
     }
 }
