@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\InvitationAcceptanceController;
 use App\Http\Controllers\Api\V1\WorkspaceController;
 use App\Http\Controllers\Api\V1\WorkspaceInvitationController;
 use App\Http\Controllers\Api\V1\WorkspaceMemberController;
@@ -17,6 +18,14 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             Route::get('me', [AuthController::class, 'me'])->name('me');
             Route::post('logout', [AuthController::class, 'logout'])->name('logout');
         });
+    });
+
+    Route::prefix('invitations/{token}')->name('invitations.')->middleware('throttle:auth')->group(function () {
+        Route::get('/', [InvitationAcceptanceController::class, 'show'])->name('show');
+        Route::post('register', [InvitationAcceptanceController::class, 'register'])->name('register');
+        Route::post('accept', [InvitationAcceptanceController::class, 'accept'])
+            ->middleware('auth:sanctum')
+            ->name('accept');
     });
 
     Route::middleware('auth:sanctum')->group(function () {

@@ -31,6 +31,7 @@ class ApiExceptionRenderer
         404 => 'not_found',
         405 => 'method_not_allowed',
         409 => 'conflict',
+        410 => 'gone',
         419 => 'session_expired',
         422 => 'validation_failed',
         429 => 'too_many_requests',

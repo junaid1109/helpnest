@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Models\Workspace;
 use App\Models\WorkspaceInvitation;
 use App\Notifications\WorkspaceInvitationNotification;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
@@ -49,6 +50,61 @@ class InvitationService
             ->notify(new WorkspaceInvitationNotification($invitation, $token));
 
         return $invitation;
+    }
+
+    /**
+     * Add an existing account to the invited workspace.
+     *
+     * @throws AuthorizationException when the invitation was sent to another address
+     */
+    public function accept(WorkspaceInvitation $invitation, User $user): Workspace
+    {
+        if (Str::lower($user->email) !== Str::lower($invitation->email)) {
+            throw new AuthorizationException('This invitation was sent to a different email address.');
+        }
+
+        return DB::transaction(function () use ($invitation, $user) {
+            $workspace = $invitation->workspace;
+
+            if (! $workspace->hasMember($user)) {
+                $workspace->members()->attach($user->id, ['role' => $invitation->role->value]);
+                $workspace->rememberRole($user, $invitation->role);
+            }
+
+            $invitation->forceFill(['accepted_at' => now()])->save();
+
+            return $workspace;
+        });
+    }
+
+    /**
+     * Create an account for the invited email address and join the workspace.
+     *
+     * The address is treated as verified, because the invitee proved access to it by opening
+     * the emailed link.
+     *
+     * @param  array{name: string, password: string}  $data
+     */
+    public function registerAndAccept(WorkspaceInvitation $invitation, array $data): User
+    {
+        if (User::where('email', $invitation->email)->exists()) {
+            throw ValidationException::withMessages([
+                'email' => 'An account with this email already exists. Sign in to accept the invitation.',
+            ]);
+        }
+
+        return DB::transaction(function () use ($invitation, $data) {
+            $user = User::create([
+                'name' => $data['name'],
+                'email' => $invitation->email,
+                'password' => $data['password'],
+            ]);
+            $user->forceFill(['email_verified_at' => now()])->save();
+
+            $this->accept($invitation, $user);
+
+            return $user;
+        });
     }
 
     public function revoke(WorkspaceInvitation $invitation): void

@@ -130,6 +130,9 @@ All endpoints are prefixed with `/api/v1` and return JSON. Authenticated routes 
 | GET | `/workspaces/{slug}/invitations` | Pending invitations (owner, admin) |
 | POST | `/workspaces/{slug}/invitations` | Invite by email with a role; re-inviting sends a fresh link |
 | DELETE | `/workspaces/{slug}/invitations/{id}` | Revoke an invitation |
+| GET | `/invitations/{token}` | Preview an invitation (public) |
+| POST | `/invitations/{token}/accept` | Accept as the signed-in user with the invited email |
+| POST | `/invitations/{token}/register` | Create an account for the invited email and join |
 
 ### Errors
 

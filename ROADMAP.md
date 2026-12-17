@@ -15,7 +15,7 @@ tick the box in the same commit that ships the item.
 - [x] 8. Consistent JSON error format for API exceptions (404, 403, 422, 429) with tests
 - [x] 9. `EnsureWorkspaceMember` middleware that resolves the current workspace once per request
 - [x] 10. Workspace invitations: invite by email with role, signed token, expiry
-- [ ] 11. Accept invitation endpoint (existing user and new user flows)
+- [x] 11. Accept invitation endpoint (existing user and new user flows)
 - [ ] 12. Invitation management UI on the Team page (invite, resend, revoke)
 - [ ] 13. Transfer workspace ownership endpoint and UI
 - [ ] 14. Profile page: update name, email and password
