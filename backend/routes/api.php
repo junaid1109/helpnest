@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\WorkspaceController;
+use App\Http\Controllers\Api\V1\WorkspaceInvitationController;
 use App\Http\Controllers\Api\V1\WorkspaceMemberController;
 use Illuminate\Support\Facades\Route;
 
@@ -29,6 +30,10 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
                 Route::get('members', [WorkspaceMemberController::class, 'index'])->name('members.index');
                 Route::patch('members/{member}', [WorkspaceMemberController::class, 'update'])->name('members.update');
                 Route::delete('members/{member}', [WorkspaceMemberController::class, 'destroy'])->name('members.destroy');
+
+                Route::get('invitations', [WorkspaceInvitationController::class, 'index'])->name('invitations.index');
+                Route::post('invitations', [WorkspaceInvitationController::class, 'store'])->name('invitations.store');
+                Route::delete('invitations/{invitation}', [WorkspaceInvitationController::class, 'destroy'])->name('invitations.destroy');
             });
         });
     });

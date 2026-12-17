@@ -29,7 +29,7 @@ isolated, with role based access for owners, admins and agents.
 | --- | --- |
 | Token authentication (register, login, logout, profile) | ✅ |
 | Multi-tenant workspaces with roles (owner, admin, agent) | ✅ |
-| Team management (change role, remove member) | ✅ |
+| Team management (invite by email, change role, remove member) | ✅ |
 | Vue 3 app shell with workspace switcher | ✅ |
 | Tickets, conversations and internal notes | 🚧 |
 | Tags, canned replies, bulk actions | 🚧 |
@@ -127,6 +127,9 @@ All endpoints are prefixed with `/api/v1` and return JSON. Authenticated routes 
 | GET | `/workspaces/{slug}/members` | List team members |
 | PATCH | `/workspaces/{slug}/members/{id}` | Change a member's role (owner, admin) |
 | DELETE | `/workspaces/{slug}/members/{id}` | Remove a member (owner, admin) |
+| GET | `/workspaces/{slug}/invitations` | Pending invitations (owner, admin) |
+| POST | `/workspaces/{slug}/invitations` | Invite by email with a role; re-inviting sends a fresh link |
+| DELETE | `/workspaces/{slug}/invitations/{id}` | Revoke an invitation |
 
 ### Errors
 
