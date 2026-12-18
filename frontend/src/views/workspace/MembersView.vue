@@ -1,18 +1,22 @@
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue'
 
+import InviteForm from '@/components/team/InviteForm.vue'
+import PendingInvitations from '@/components/team/PendingInvitations.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import PageHeader from '@/components/ui/PageHeader.vue'
 import { useCurrentWorkspace } from '@/composables/useCurrentWorkspace'
 import { errorMessage } from '@/lib/http'
+import { invitationService } from '@/services/invitations'
 import { workspaceService } from '@/services/workspaces'
 import { useAuthStore } from '@/stores/auth'
-import type { Member } from '@/types/api'
+import type { Invitation, Member } from '@/types/api'
 
 const auth = useAuthStore()
 const { slug, canManage } = useCurrentWorkspace()
 
 const members = ref<Member[]>([])
+const invitations = ref<Invitation[]>([])
 const loading = ref(true)
 const error = ref('')
 
@@ -21,7 +25,12 @@ async function load() {
   error.value = ''
 
   try {
-    members.value = await workspaceService.members(slug.value)
+    const [team, pending] = await Promise.all([
+      workspaceService.members(slug.value),
+      canManage.value ? invitationService.list(slug.value) : Promise.resolve([]),
+    ])
+    members.value = team
+    invitations.value = pending
   } catch (e) {
     error.value = errorMessage(e)
   } finally {
@@ -49,6 +58,17 @@ async function remove(member: Member) {
   }
 }
 
+function upsertInvitation(invitation: Invitation) {
+  invitations.value = [
+    invitation,
+    ...invitations.value.filter((item) => item.email !== invitation.email),
+  ]
+}
+
+function dropInvitation(id: number) {
+  invitations.value = invitations.value.filter((item) => item.id !== id)
+}
+
 onMounted(load)
 watch(slug, load)
 </script>
@@ -59,8 +79,18 @@ watch(slug, load)
     description="People who can view and answer tickets in this workspace."
   />
 
-  <section class="p-8">
-    <p v-if="error" class="mb-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{{ error }}</p>
+  <section class="space-y-6 p-8">
+    <template v-if="canManage">
+      <InviteForm :workspace="slug" @sent="upsertInvitation" />
+      <PendingInvitations
+        :workspace="slug"
+        :invitations="invitations"
+        @resent="upsertInvitation"
+        @revoked="dropInvitation"
+      />
+    </template>
+
+    <p v-if="error" class="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{{ error }}</p>
 
     <div class="overflow-hidden rounded-xl border border-slate-200 bg-white">
       <table class="min-w-full divide-y divide-slate-200 text-sm">

@@ -26,6 +26,11 @@ const router = createRouter({
       meta: { guest: true },
     },
     {
+      path: '/invitations/:token',
+      name: 'invitations.accept',
+      component: () => import('@/views/invitations/AcceptInvitationView.vue'),
+    },
+    {
       path: '/',
       name: 'home',
       meta: { requiresAuth: true },

@@ -44,6 +44,12 @@ export const useAuthStore = defineStore('auth', () => {
     return data.workspace
   }
 
+  /** Sign in with a token issued elsewhere, for example when signing up from an invitation. */
+  async function signInWithToken(value: string) {
+    setToken(value)
+    await fetchMe()
+  }
+
   async function logout() {
     try {
       if (token.value) {
@@ -81,6 +87,7 @@ export const useAuthStore = defineStore('auth', () => {
     fetchMe,
     login,
     register,
+    signInWithToken,
     logout,
     reset,
     upsertWorkspace,

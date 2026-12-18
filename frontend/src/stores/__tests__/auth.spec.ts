@@ -53,6 +53,16 @@ describe('auth store', () => {
     expect(store.defaultWorkspace?.slug).toBe('acme-support')
   })
 
+  it('signs in with a token issued by an invitation sign-up', async () => {
+    const store = useAuthStore()
+
+    await store.signInWithToken('from-invite')
+
+    expect(localStorage.getItem(TOKEN_KEY)).toBe('from-invite')
+    expect(authService.me).toHaveBeenCalled()
+    expect(store.user?.email).toBe(user.email)
+  })
+
   it('clears everything on logout even if the request fails', async () => {
     vi.mocked(authService.logout).mockRejectedValue(new Error('network'))
     localStorage.setItem(TOKEN_KEY, 'abc')

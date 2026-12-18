@@ -33,3 +33,21 @@ export interface ValidationErrors {
   message: string
   errors: Record<string, string[]>
 }
+
+export interface Invitation {
+  id: number
+  email: string
+  role: Exclude<WorkspaceRole, 'owner'>
+  invited_by?: User
+  expires_at: string
+  created_at: string
+}
+
+export interface InvitationPreview {
+  email: string
+  role: Exclude<WorkspaceRole, 'owner'>
+  workspace: { name: string; slug: string }
+  invited_by: string | null
+  expires_at: string
+  has_account: boolean
+}
