@@ -119,6 +119,8 @@ All endpoints are prefixed with `/api/v1` and return JSON. Authenticated routes 
 | POST | `/auth/login` | Get an API token |
 | GET | `/auth/me` | Current user and their workspaces |
 | POST | `/auth/logout` | Revoke the current token |
+| PATCH | `/profile` | Update name and email; a new email needs your current password |
+| PUT | `/profile/password` | Change password and sign out other devices |
 | GET | `/workspaces` | Workspaces you belong to |
 | POST | `/workspaces` | Create a workspace |
 | GET | `/workspaces/{slug}` | Workspace details |

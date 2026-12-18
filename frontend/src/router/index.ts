@@ -68,6 +68,11 @@ const router = createRouter({
           name: 'settings',
           component: () => import('@/views/workspace/SettingsView.vue'),
         },
+        {
+          path: 'profile',
+          name: 'profile',
+          component: () => import('@/views/account/ProfileView.vue'),
+        },
       ],
     },
     {

@@ -18,7 +18,7 @@ tick the box in the same commit that ships the item.
 - [x] 11. Accept invitation endpoint (existing user and new user flows)
 - [x] 12. Invitation management UI on the Team page (invite, resend, revoke)
 - [x] 13. Transfer workspace ownership endpoint and UI
-- [ ] 14. Profile page: update name, email and password
+- [x] 14. Profile page: update name, email and password
 
 ## Milestone 2: Tickets
 

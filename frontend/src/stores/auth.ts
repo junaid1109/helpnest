@@ -67,6 +67,10 @@ export const useAuthStore = defineStore('auth', () => {
     loaded.value = false
   }
 
+  function setUser(value: User) {
+    user.value = value
+  }
+
   function upsertWorkspace(workspace: Workspace) {
     const index = workspaces.value.findIndex((item) => item.id === workspace.id)
 
@@ -90,6 +94,7 @@ export const useAuthStore = defineStore('auth', () => {
     signInWithToken,
     logout,
     reset,
+    setUser,
     upsertWorkspace,
   }
 })

@@ -58,10 +58,14 @@ async function logout() {
         <span class="grid size-9 place-items-center rounded-full bg-brand-500 text-sm text-white">
           {{ initials }}
         </span>
-        <div class="min-w-0 flex-1">
+        <RouterLink
+          :to="{ name: 'profile', params: { workspace: slug } }"
+          class="min-w-0 flex-1 hover:text-white"
+          title="Your profile"
+        >
           <p class="truncate text-sm font-medium text-white">{{ auth.user?.name }}</p>
           <p class="truncate text-xs">{{ auth.user?.email }}</p>
-        </div>
+        </RouterLink>
         <button class="text-xs hover:text-white" type="button" @click="logout">Log out</button>
       </div>
     </aside>
