@@ -43,4 +43,15 @@ class WorkspacePolicy
             ? Response::allow()
             : Response::deny('Only the owner can delete this workspace.');
     }
+
+    public function transferOwnership(User $user, Workspace $workspace): Response
+    {
+        if (! $workspace->hasMember($user)) {
+            return Response::denyAsNotFound();
+        }
+
+        return $workspace->owner_id === $user->id
+            ? Response::allow()
+            : Response::deny('Only the owner can transfer ownership of this workspace.');
+    }
 }

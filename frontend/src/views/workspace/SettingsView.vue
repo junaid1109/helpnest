@@ -4,13 +4,15 @@ import { reactive, ref, watchEffect } from 'vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseInput from '@/components/ui/BaseInput.vue'
 import PageHeader from '@/components/ui/PageHeader.vue'
+import TransferOwnership from '@/components/workspace/TransferOwnership.vue'
 import { useCurrentWorkspace } from '@/composables/useCurrentWorkspace'
 import { errorMessage, validationErrors } from '@/lib/http'
 import { workspaceService } from '@/services/workspaces'
 import { useAuthStore } from '@/stores/auth'
+import type { Workspace } from '@/types/api'
 
 const auth = useAuthStore()
-const { slug, workspace, canManage } = useCurrentWorkspace()
+const { slug, workspace, role, canManage } = useCurrentWorkspace()
 
 const form = reactive({ name: '', timezone: 'UTC' })
 const errors = ref<Record<string, string>>({})
@@ -41,12 +43,17 @@ async function save() {
     saving.value = false
   }
 }
+
+function ownershipTransferred(updated: Workspace) {
+  auth.upsertWorkspace(updated)
+  status.value = `${updated.owner?.name ?? 'The new owner'} now owns this workspace.`
+}
 </script>
 
 <template>
   <PageHeader title="Workspace settings" description="Name, time zone and general preferences." />
 
-  <section class="max-w-xl p-8">
+  <section class="max-w-xl space-y-6 p-8">
     <form class="space-y-5 rounded-xl border border-slate-200 bg-white p-6" @submit.prevent="save">
       <fieldset :disabled="!canManage" class="space-y-5">
         <BaseInput v-model="form.name" label="Workspace name" :error="errors.name" />
@@ -68,5 +75,11 @@ async function save() {
         Only owners and admins can change workspace settings.
       </p>
     </form>
+
+    <TransferOwnership
+      v-if="role === 'owner'"
+      :workspace="slug"
+      @transferred="ownershipTransferred"
+    />
   </section>
 </template>

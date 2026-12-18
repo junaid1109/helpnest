@@ -124,6 +124,7 @@ All endpoints are prefixed with `/api/v1` and return JSON. Authenticated routes 
 | GET | `/workspaces/{slug}` | Workspace details |
 | PATCH | `/workspaces/{slug}` | Update name, time zone, settings (owner, admin) |
 | DELETE | `/workspaces/{slug}` | Delete workspace (owner) |
+| POST | `/workspaces/{slug}/transfer-ownership` | Hand ownership to a member; needs your password (owner) |
 | GET | `/workspaces/{slug}/members` | List team members |
 | PATCH | `/workspaces/{slug}/members/{id}` | Change a member's role (owner, admin) |
 | DELETE | `/workspaces/{slug}/members/{id}` | Remove a member (owner, admin) |

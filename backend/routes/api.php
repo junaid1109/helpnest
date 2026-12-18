@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\V1\InvitationAcceptanceController;
 use App\Http\Controllers\Api\V1\WorkspaceController;
 use App\Http\Controllers\Api\V1\WorkspaceInvitationController;
 use App\Http\Controllers\Api\V1\WorkspaceMemberController;
+use App\Http\Controllers\Api\V1\WorkspaceOwnershipController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->name('api.v1.')->group(function () {
@@ -36,6 +37,8 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             Route::apiResource('workspaces', WorkspaceController::class)->only(['show', 'update', 'destroy']);
 
             Route::prefix('workspaces/{workspace}')->name('workspaces.')->group(function () {
+                Route::post('transfer-ownership', WorkspaceOwnershipController::class)->name('transfer-ownership');
+
                 Route::get('members', [WorkspaceMemberController::class, 'index'])->name('members.index');
                 Route::patch('members/{member}', [WorkspaceMemberController::class, 'update'])->name('members.update');
                 Route::delete('members/{member}', [WorkspaceMemberController::class, 'destroy'])->name('members.destroy');

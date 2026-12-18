@@ -59,6 +59,44 @@ class WorkspaceService
         $workspace->rememberRole($member, null);
     }
 
+    /**
+     * Hand the workspace over to another member. The previous owner stays on as an admin.
+     */
+    public function transferOwnership(Workspace $workspace, User $newOwner): Workspace
+    {
+        return DB::transaction(function () use ($workspace, $newOwner) {
+            // Lock the row so two transfers can't race each other.
+            $locked = Workspace::whereKey($workspace->getKey())->lockForUpdate()->firstOrFail();
+
+            if ($locked->owner_id === $newOwner->id) {
+                throw ValidationException::withMessages([
+                    'user_id' => 'This person already owns the workspace.',
+                ]);
+            }
+
+            if (! $locked->members()->whereKey($newOwner->id)->exists()) {
+                throw ValidationException::withMessages([
+                    'user_id' => 'The new owner must already be a member of this workspace.',
+                ]);
+            }
+
+            $previousOwner = $locked->owner;
+
+            $locked->members()->updateExistingPivot($previousOwner->id, ['role' => WorkspaceRole::Admin->value]);
+            $locked->members()->updateExistingPivot($newOwner->id, ['role' => WorkspaceRole::Owner->value]);
+            $locked->forceFill(['owner_id' => $newOwner->id])->save();
+
+            foreach ([$workspace, $locked] as $model) {
+                $model->owner_id = $newOwner->id;
+                $model->unsetRelation('owner');
+                $model->rememberRole($previousOwner, WorkspaceRole::Admin);
+                $model->rememberRole($newOwner, WorkspaceRole::Owner);
+            }
+
+            return $locked;
+        });
+    }
+
     public function uniqueSlug(string $value): string
     {
         $base = Str::slug($value) ?: 'workspace';

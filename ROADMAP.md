@@ -17,7 +17,7 @@ tick the box in the same commit that ships the item.
 - [x] 10. Workspace invitations: invite by email with role, signed token, expiry
 - [x] 11. Accept invitation endpoint (existing user and new user flows)
 - [x] 12. Invitation management UI on the Team page (invite, resend, revoke)
-- [ ] 13. Transfer workspace ownership endpoint and UI
+- [x] 13. Transfer workspace ownership endpoint and UI
 - [ ] 14. Profile page: update name, email and password
 
 ## Milestone 2: Tickets

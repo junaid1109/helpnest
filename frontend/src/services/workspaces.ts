@@ -35,4 +35,10 @@ export const workspaceService = {
   async removeMember(slug: string, memberId: number) {
     await http.delete(`/workspaces/${slug}/members/${memberId}`)
   },
+
+  /** Hands the workspace to another member; the caller stays on as an admin. */
+  async transferOwnership(slug: string, payload: { user_id: number; password: string }) {
+    const { data } = await http.post<Workspace>(`/workspaces/${slug}/transfer-ownership`, payload)
+    return data
+  },
 }
