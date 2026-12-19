@@ -1,0 +1,39 @@
+<?php
+
+namespace App\Http\Resources;
+
+use App\Models\Ticket;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+/**
+ * @mixin Ticket
+ */
+class TicketResource extends JsonResource
+{
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(Request $request): array
+    {
+        return [
+            'id' => $this->id,
+            'number' => $this->number,
+            'reference' => $this->reference,
+            'subject' => $this->subject,
+            'status' => $this->status->value,
+            'priority' => $this->priority->value,
+            'channel' => $this->channel->value,
+            'customer' => CustomerResource::make($this->whenLoaded('customer')),
+            'assignee' => $this->whenLoaded('assignee', fn () => $this->assignee ? [
+                'id' => $this->assignee->id,
+                'name' => $this->assignee->name,
+            ] : null),
+            'first_responded_at' => $this->first_responded_at,
+            'solved_at' => $this->solved_at,
+            'closed_at' => $this->closed_at,
+            'created_at' => $this->created_at,
+            'updated_at' => $this->updated_at,
+        ];
+    }
+}

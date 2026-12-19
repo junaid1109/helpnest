@@ -127,6 +127,8 @@ All endpoints are prefixed with `/api/v1` and return JSON. Authenticated routes 
 | PATCH | `/workspaces/{slug}` | Update name, time zone, settings (owner, admin) |
 | DELETE | `/workspaces/{slug}` | Delete workspace (owner) |
 | POST | `/workspaces/{slug}/transfer-ownership` | Hand ownership to a member; needs your password (owner) |
+| GET | `/workspaces/{slug}/tickets` | Tickets, paginated; filter by `status` (or `active`), `priority`, `assignee` (id, `me`, `none`), `customer`, `q`; `sort` by urgency, newest, oldest or updated |
+| POST | `/workspaces/{slug}/tickets` | Open a ticket for `customer_id` or a `customer` email (found or created) |
 | GET | `/workspaces/{slug}/members` | List team members |
 | PATCH | `/workspaces/{slug}/members/{id}` | Change a member's role (owner, admin) |
 | DELETE | `/workspaces/{slug}/members/{id}` | Remove a member (owner, admin) |
