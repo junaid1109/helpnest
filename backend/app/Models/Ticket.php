@@ -14,8 +14,9 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\DB;
+use InvalidArgumentException;
 
-#[Fillable(['workspace_id', 'subject', 'status', 'priority', 'channel', 'assignee_id', 'created_by'])]
+#[Fillable(['workspace_id', 'customer_id', 'subject', 'status', 'priority', 'channel', 'assignee_id', 'created_by'])]
 class Ticket extends Model
 {
     /** @use HasFactory<TicketFactory> */
@@ -49,6 +50,14 @@ class Ticket extends Model
 
         static::saving(function (Ticket $ticket) {
             $ticket->priority_weight = $ticket->priority->weight();
+
+            if ($ticket->customer_id !== null && $ticket->isDirty(['customer_id', 'workspace_id'])) {
+                $customerWorkspace = Customer::whereKey($ticket->customer_id)->value('workspace_id');
+
+                if ($customerWorkspace !== $ticket->workspace_id) {
+                    throw new InvalidArgumentException('A ticket can only belong to a customer of the same workspace.');
+                }
+            }
         });
     }
 
@@ -71,6 +80,16 @@ class Ticket extends Model
     public function workspace(): BelongsTo
     {
         return $this->belongsTo(Workspace::class);
+    }
+
+    /**
+     * The customer who asked for help.
+     *
+     * @return BelongsTo<Customer, $this>
+     */
+    public function customer(): BelongsTo
+    {
+        return $this->belongsTo(Customer::class);
     }
 
     /**

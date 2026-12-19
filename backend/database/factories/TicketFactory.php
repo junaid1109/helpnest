@@ -5,6 +5,7 @@ namespace Database\Factories;
 use App\Enums\TicketChannel;
 use App\Enums\TicketPriority;
 use App\Enums\TicketStatus;
+use App\Models\Customer;
 use App\Models\Ticket;
 use App\Models\User;
 use App\Models\Workspace;
@@ -43,6 +44,17 @@ class TicketFactory extends Factory
     public function assignedTo(User $user): static
     {
         return $this->state(['assignee_id' => $user->getKey()]);
+    }
+
+    /**
+     * Raise the ticket for a customer of the same workspace.
+     */
+    public function forCustomer(Customer $customer): static
+    {
+        return $this->state([
+            'workspace_id' => $customer->workspace_id,
+            'customer_id' => $customer->getKey(),
+        ]);
     }
 
     public function unassigned(): static

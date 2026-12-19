@@ -47,6 +47,14 @@ class Workspace extends Model
     }
 
     /**
+     * @return HasMany<Customer, $this>
+     */
+    public function customers(): HasMany
+    {
+        return $this->hasMany(Customer::class);
+    }
+
+    /**
      * @return HasMany<Ticket, $this>
      */
     public function tickets(): HasMany

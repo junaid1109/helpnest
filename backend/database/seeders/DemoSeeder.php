@@ -6,6 +6,7 @@ use App\Enums\TicketChannel;
 use App\Enums\TicketPriority;
 use App\Enums\TicketStatus;
 use App\Enums\WorkspaceRole;
+use App\Models\Customer;
 use App\Models\Ticket;
 use App\Models\User;
 use App\Models\Workspace;
@@ -64,6 +65,18 @@ class DemoSeeder extends Seeder
         ['Thanks for the quick fix yesterday', TicketStatus::Closed, TicketPriority::Low, TicketChannel::Email, 'hina@helpnest.test'],
     ];
 
+    /**
+     * Customers of the first workspace, matched to the sample tickets in turn.
+     *
+     * @var array<string, array{name: string, company: string|null}>
+     */
+    private const ACME_CUSTOMERS = [
+        'usman@northwind.test' => ['name' => 'Usman Tariq', 'company' => 'Northwind Traders'],
+        'emma@brightlane.test' => ['name' => 'Emma Clarke', 'company' => 'Brightlane'],
+        'farah.khan@mail.test' => ['name' => 'Farah Khan', 'company' => null],
+        'li.wei@contoso.test' => ['name' => 'Li Wei', 'company' => 'Contoso'],
+    ];
+
     public function run(): void
     {
         if (App::isProduction()) {
@@ -100,6 +113,12 @@ class DemoSeeder extends Seeder
 
     private function seedTickets(int $workspaceId): void
     {
+        $customers = [];
+
+        foreach (self::ACME_CUSTOMERS as $email => $customer) {
+            $customers[] = Customer::findOrCreateForWorkspace($workspaceId, $email, $customer)->id;
+        }
+
         foreach (self::ACME_TICKETS as $index => [$subject, $status, $priority, $channel, $assignee]) {
             $openedAt = now()->subHours((count(self::ACME_TICKETS) - $index) * 5);
 
@@ -108,6 +127,7 @@ class DemoSeeder extends Seeder
             // forceFill rather than the factory: seeders also run where Faker is not installed.
             (new Ticket)->forceFill([
                 'workspace_id' => $workspaceId,
+                'customer_id' => $customers[$index % count($customers)],
                 'subject' => $subject,
                 'status' => $status,
                 'priority' => $priority,

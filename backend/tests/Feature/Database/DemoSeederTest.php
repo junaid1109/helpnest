@@ -63,6 +63,8 @@ class DemoSeederTest extends TestCase
         $this->assertSame(6, $acme->tickets()->active()->count());
         $this->assertSame(2, $acme->tickets()->active()->unassigned()->count());
         $this->assertSame(0, Workspace::where('slug', 'globex-help')->firstOrFail()->tickets()->count());
+        $this->assertSame(4, $acme->customers()->count());
+        $this->assertSame(0, $acme->tickets()->whereNull('customer_id')->count());
     }
 
     public function test_it_does_nothing_in_production(): void
