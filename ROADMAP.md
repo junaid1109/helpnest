@@ -22,7 +22,7 @@ tick the box in the same commit that ships the item.
 
 ## Milestone 2: Tickets
 
-- [ ] 15. Ticket model, migration and factory (subject, status, priority, channel, per-workspace number)
+- [x] 15. Ticket model, migration and factory (subject, status, priority, channel, per-workspace number)
 - [ ] 16. Customer (contact) model scoped to workspace with unique email per workspace
 - [ ] 17. Create and list tickets API with pagination and filters (status, priority, assignee)
 - [ ] 18. Show, update and soft delete ticket API with policy checks

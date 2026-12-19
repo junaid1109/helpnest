@@ -1,0 +1,140 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\TicketChannel;
+use App\Enums\TicketPriority;
+use App\Enums\TicketStatus;
+use Database\Factories\TicketFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\DB;
+
+#[Fillable(['workspace_id', 'subject', 'status', 'priority', 'channel', 'assignee_id', 'created_by'])]
+class Ticket extends Model
+{
+    /** @use HasFactory<TicketFactory> */
+    use HasFactory, SoftDeletes;
+
+    protected $attributes = [
+        'status' => 'open',
+        'priority' => 'normal',
+        'priority_weight' => 2,
+        'channel' => 'web',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'number' => 'integer',
+            'status' => TicketStatus::class,
+            'priority' => TicketPriority::class,
+            'channel' => TicketChannel::class,
+            'first_responded_at' => 'datetime',
+            'solved_at' => 'datetime',
+            'closed_at' => 'datetime',
+        ];
+    }
+
+    protected static function booted(): void
+    {
+        static::creating(function (Ticket $ticket) {
+            $ticket->number ??= static::nextNumberFor($ticket->workspace_id);
+        });
+
+        static::saving(function (Ticket $ticket) {
+            $ticket->priority_weight = $ticket->priority->weight();
+        });
+    }
+
+    /**
+     * Hand out the next ticket number for a workspace. Numbers start at 1, are never reused,
+     * and stay unique under concurrent inserts because the counter row is locked by the update.
+     */
+    public static function nextNumberFor(int $workspaceId): int
+    {
+        return DB::transaction(function () use ($workspaceId) {
+            Workspace::withTrashed()->whereKey($workspaceId)->increment('ticket_counter');
+
+            return (int) Workspace::withTrashed()->whereKey($workspaceId)->value('ticket_counter');
+        });
+    }
+
+    /**
+     * @return BelongsTo<Workspace, $this>
+     */
+    public function workspace(): BelongsTo
+    {
+        return $this->belongsTo(Workspace::class);
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function assignee(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'assignee_id');
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    /**
+     * The number people quote in conversation, such as "#42".
+     *
+     * @return Attribute<string, never>
+     */
+    protected function reference(): Attribute
+    {
+        return Attribute::get(fn () => '#'.$this->number);
+    }
+
+    public function isActive(): bool
+    {
+        return $this->status->isActive();
+    }
+
+    /**
+     * @param  Builder<Ticket>  $query
+     */
+    public function scopeActive(Builder $query): void
+    {
+        $query->whereIn('status', TicketStatus::active());
+    }
+
+    /**
+     * @param  Builder<Ticket>  $query
+     */
+    public function scopeUnassigned(Builder $query): void
+    {
+        $query->whereNull('assignee_id');
+    }
+
+    /**
+     * @param  Builder<Ticket>  $query
+     */
+    public function scopeAssignedTo(Builder $query, User|int $user): void
+    {
+        $query->where('assignee_id', $user instanceof User ? $user->getKey() : $user);
+    }
+
+    /**
+     * Most pressing first, then oldest first, the order an inbox works through.
+     *
+     * @param  Builder<Ticket>  $query
+     */
+    public function scopeByUrgency(Builder $query): void
+    {
+        $query->orderByDesc('priority_weight')->orderBy('created_at')->orderBy('id');
+    }
+}

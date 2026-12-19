@@ -3,6 +3,7 @@
 namespace Tests\Feature\Database;
 
 use App\Enums\WorkspaceRole;
+use App\Models\Ticket;
 use App\Models\User;
 use App\Models\Workspace;
 use Database\Seeders\DemoSeeder;
@@ -49,6 +50,19 @@ class DemoSeederTest extends TestCase
 
         $this->assertSame(2, Workspace::count());
         $this->assertSame(4, User::count());
+        $this->assertSame(8, Ticket::count());
+    }
+
+    public function test_it_adds_sample_tickets_to_the_first_workspace(): void
+    {
+        $this->seed(DemoSeeder::class);
+
+        $acme = Workspace::where('slug', 'acme-support')->firstOrFail();
+
+        $this->assertSame(range(1, 8), $acme->tickets()->orderBy('number')->pluck('number')->all());
+        $this->assertSame(6, $acme->tickets()->active()->count());
+        $this->assertSame(2, $acme->tickets()->active()->unassigned()->count());
+        $this->assertSame(0, Workspace::where('slug', 'globex-help')->firstOrFail()->tickets()->count());
     }
 
     public function test_it_does_nothing_in_production(): void

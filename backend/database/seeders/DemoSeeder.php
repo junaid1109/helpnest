@@ -2,7 +2,11 @@
 
 namespace Database\Seeders;
 
+use App\Enums\TicketChannel;
+use App\Enums\TicketPriority;
+use App\Enums\TicketStatus;
 use App\Enums\WorkspaceRole;
+use App\Models\Ticket;
 use App\Models\User;
 use App\Models\Workspace;
 use Illuminate\Database\Seeder;
@@ -44,6 +48,22 @@ class DemoSeeder extends Seeder
         ],
     ];
 
+    /**
+     * Sample tickets for the first workspace: subject, status, priority, channel, assignee email.
+     *
+     * @var list<array{0: string, 1: TicketStatus, 2: TicketPriority, 3: TicketChannel, 4: string|null}>
+     */
+    private const ACME_TICKETS = [
+        ['Checkout page shows a blank screen on Safari', TicketStatus::Open, TicketPriority::Urgent, TicketChannel::Email, 'sara@helpnest.test'],
+        ['Invoice for November has the wrong tax rate', TicketStatus::Open, TicketPriority::High, TicketChannel::Email, 'bilal@helpnest.test'],
+        ['How do I add a second admin to our account?', TicketStatus::Open, TicketPriority::Normal, TicketChannel::Web, null],
+        ['Password reset email never arrives', TicketStatus::Pending, TicketPriority::High, TicketChannel::Chat, 'hina@helpnest.test'],
+        ['Feature request: export reports to CSV', TicketStatus::OnHold, TicketPriority::Low, TicketChannel::Web, null],
+        ['Mobile app crashes when uploading a photo', TicketStatus::Open, TicketPriority::High, TicketChannel::Api, 'bilal@helpnest.test'],
+        ['Can we change the billing date to the 1st?', TicketStatus::Solved, TicketPriority::Normal, TicketChannel::Phone, 'sara@helpnest.test'],
+        ['Thanks for the quick fix yesterday', TicketStatus::Closed, TicketPriority::Low, TicketChannel::Email, 'hina@helpnest.test'],
+    ];
+
     public function run(): void
     {
         if (App::isProduction()) {
@@ -69,9 +89,36 @@ class DemoSeeder extends Seeder
             }
 
             $workspace->members()->syncWithoutDetaching($members);
+
+            if ($slug === 'acme-support' && ! $workspace->tickets()->withTrashed()->exists()) {
+                $this->seedTickets($workspace->id);
+            }
         }
 
         $this->command?->info('Demo ready. Sign in as '.self::OWNER_EMAIL.' / '.self::PASSWORD);
+    }
+
+    private function seedTickets(int $workspaceId): void
+    {
+        foreach (self::ACME_TICKETS as $index => [$subject, $status, $priority, $channel, $assignee]) {
+            $openedAt = now()->subHours((count(self::ACME_TICKETS) - $index) * 5);
+
+            $finished = ! $status->isActive();
+
+            // forceFill rather than the factory: seeders also run where Faker is not installed.
+            (new Ticket)->forceFill([
+                'workspace_id' => $workspaceId,
+                'subject' => $subject,
+                'status' => $status,
+                'priority' => $priority,
+                'channel' => $channel,
+                'assignee_id' => $assignee ? User::where('email', $assignee)->value('id') : null,
+                'solved_at' => $finished ? $openedAt->copy()->addHours(3) : null,
+                'closed_at' => $status === TicketStatus::Closed ? $openedAt->copy()->addHours(4) : null,
+                'created_at' => $openedAt,
+                'updated_at' => $openedAt,
+            ])->save();
+        }
     }
 
     private function user(string $email, string $name): User
