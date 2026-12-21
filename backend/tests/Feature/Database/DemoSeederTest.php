@@ -4,6 +4,7 @@ namespace Tests\Feature\Database;
 
 use App\Enums\WorkspaceRole;
 use App\Models\Ticket;
+use App\Models\TicketMessage;
 use App\Models\User;
 use App\Models\Workspace;
 use Database\Seeders\DemoSeeder;
@@ -65,6 +66,8 @@ class DemoSeederTest extends TestCase
         $this->assertSame(0, Workspace::where('slug', 'globex-help')->firstOrFail()->tickets()->count());
         $this->assertSame(4, $acme->customers()->count());
         $this->assertSame(0, $acme->tickets()->whereNull('customer_id')->count());
+        $this->assertSame(8, TicketMessage::whereNotNull('customer_id')->count());
+        $this->assertSame(3, TicketMessage::where('type', 'note')->count());
     }
 
     public function test_it_does_nothing_in_production(): void

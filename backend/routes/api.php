@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\InvitationAcceptanceController;
 use App\Http\Controllers\Api\V1\ProfileController;
 use App\Http\Controllers\Api\V1\TicketController;
+use App\Http\Controllers\Api\V1\TicketMessageController;
 use App\Http\Controllers\Api\V1\WorkspaceController;
 use App\Http\Controllers\Api\V1\WorkspaceInvitationController;
 use App\Http\Controllers\Api\V1\WorkspaceMemberController;
@@ -58,6 +59,9 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
                     Route::get('tickets/{ticket:number}', [TicketController::class, 'show'])->name('tickets.show');
                     Route::patch('tickets/{ticket:number}', [TicketController::class, 'update'])->name('tickets.update');
                     Route::delete('tickets/{ticket:number}', [TicketController::class, 'destroy'])->name('tickets.destroy');
+
+                    Route::get('tickets/{ticket:number}/messages', [TicketMessageController::class, 'index'])->name('tickets.messages.index');
+                    Route::post('tickets/{ticket:number}/messages', [TicketMessageController::class, 'store'])->name('tickets.messages.store');
                 });
 
                 Route::get('invitations', [WorkspaceInvitationController::class, 'index'])->name('invitations.index');

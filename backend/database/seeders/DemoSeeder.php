@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Enums\MessageType;
 use App\Enums\TicketChannel;
 use App\Enums\TicketPriority;
 use App\Enums\TicketStatus;
@@ -10,6 +11,7 @@ use App\Models\Customer;
 use App\Models\Ticket;
 use App\Models\User;
 use App\Models\Workspace;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\App;
 
@@ -125,7 +127,7 @@ class DemoSeeder extends Seeder
             $finished = ! $status->isActive();
 
             // forceFill rather than the factory: seeders also run where Faker is not installed.
-            (new Ticket)->forceFill([
+            $ticket = (new Ticket)->forceFill([
                 'workspace_id' => $workspaceId,
                 'customer_id' => $customers[$index % count($customers)],
                 'subject' => $subject,
@@ -137,8 +139,50 @@ class DemoSeeder extends Seeder
                 'closed_at' => $status === TicketStatus::Closed ? $openedAt->copy()->addHours(4) : null,
                 'created_at' => $openedAt,
                 'updated_at' => $openedAt,
-            ])->save();
+            ]);
+            $ticket->save();
+
+            $this->seedConversation($ticket, $openedAt);
         }
+    }
+
+    /**
+     * The customer's opening message, and for tickets someone has picked up, a note and a reply.
+     */
+    private function seedConversation(Ticket $ticket, CarbonInterface $openedAt): void
+    {
+        $ticket->messages()->forceCreate([
+            'ticket_id' => $ticket->id,
+            'type' => MessageType::Reply,
+            'customer_id' => $ticket->customer_id,
+            'body' => "Hi, {$ticket->subject}. Could you take a look?",
+            'created_at' => $openedAt,
+            'updated_at' => $openedAt,
+        ]);
+
+        if ($ticket->assignee_id === null || $ticket->status === TicketStatus::Open) {
+            return;
+        }
+
+        $ticket->messages()->forceCreate([
+            'ticket_id' => $ticket->id,
+            'type' => MessageType::Note,
+            'user_id' => $ticket->assignee_id,
+            'body' => 'Reproduced this on our side, working on it.',
+            'created_at' => $openedAt->copy()->addHour(),
+            'updated_at' => $openedAt->copy()->addHour(),
+        ]);
+
+        $repliedAt = $openedAt->copy()->addHours(2);
+        $ticket->messages()->forceCreate([
+            'ticket_id' => $ticket->id,
+            'type' => MessageType::Reply,
+            'user_id' => $ticket->assignee_id,
+            'body' => 'Thanks for your patience. This is sorted now, let us know if anything else comes up.',
+            'created_at' => $repliedAt,
+            'updated_at' => $repliedAt,
+        ]);
+        $ticket->forceFill(['first_responded_at' => $repliedAt])->saveQuietly();
     }
 
     private function user(string $email, string $name): User

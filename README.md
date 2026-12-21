@@ -132,6 +132,8 @@ All endpoints are prefixed with `/api/v1` and return JSON. Authenticated routes 
 | GET | `/workspaces/{slug}/tickets/{number}` | One ticket, by its number in the workspace |
 | PATCH | `/workspaces/{slug}/tickets/{number}` | Edit subject, priority, channel or customer |
 | DELETE | `/workspaces/{slug}/tickets/{number}` | Soft delete a ticket (owner, admin) |
+| GET | `/workspaces/{slug}/tickets/{number}/messages` | The conversation, oldest first; `type=reply` leaves out internal notes |
+| POST | `/workspaces/{slug}/tickets/{number}/messages` | Add a public `reply` or an internal `note` |
 | GET | `/workspaces/{slug}/members` | List team members |
 | PATCH | `/workspaces/{slug}/members/{id}` | Change a member's role (owner, admin) |
 | DELETE | `/workspaces/{slug}/members/{id}` | Remove a member (owner, admin) |
