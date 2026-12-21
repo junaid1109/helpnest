@@ -46,6 +46,18 @@ class TicketService
     }
 
     /**
+     * Edit the details of a ticket. Status and assignment have their own flows.
+     *
+     * @param  array{subject?: string, priority?: string, channel?: string, customer_id?: int}  $data
+     */
+    public function update(Ticket $ticket, array $data): Ticket
+    {
+        $ticket->fill($data)->save();
+
+        return $ticket;
+    }
+
+    /**
      * @param  array{status?: list<string>, priority?: list<string>, assignee?: string, customer?: int, q?: string|null, sort?: string, per_page?: int}  $filters
      * @return LengthAwarePaginator<int, Ticket>
      */

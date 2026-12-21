@@ -25,7 +25,7 @@ tick the box in the same commit that ships the item.
 - [x] 15. Ticket model, migration and factory (subject, status, priority, channel, per-workspace number)
 - [x] 16. Customer (contact) model scoped to workspace with unique email per workspace
 - [x] 17. Create and list tickets API with pagination and filters (status, priority, assignee)
-- [ ] 18. Show, update and soft delete ticket API with policy checks
+- [x] 18. Show, update and soft delete ticket API with policy checks
 - [ ] 19. Ticket messages: public replies and internal notes
 - [ ] 20. Assign ticket to an agent, with validation that the agent belongs to the workspace
 - [ ] 21. Ticket status transitions (open, pending, on hold, solved, closed) as a state machine

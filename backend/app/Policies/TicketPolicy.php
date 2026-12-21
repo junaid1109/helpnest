@@ -26,4 +26,25 @@ class TicketPolicy
     {
         return $this->viewAny($user, $ticket->workspace);
     }
+
+    public function update(User $user, Ticket $ticket): Response
+    {
+        return $this->view($user, $ticket);
+    }
+
+    /**
+     * Deleting hides the whole conversation, so it is kept to owners and admins.
+     */
+    public function delete(User $user, Ticket $ticket): Response
+    {
+        $role = $ticket->workspace->roleOf($user);
+
+        if ($role === null) {
+            return Response::denyAsNotFound();
+        }
+
+        return $role->canManageWorkspace()
+            ? Response::allow()
+            : Response::deny('Only owners and admins can delete tickets.');
+    }
 }

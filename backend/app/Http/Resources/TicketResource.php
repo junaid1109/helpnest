@@ -29,6 +29,10 @@ class TicketResource extends JsonResource
                 'id' => $this->assignee->id,
                 'name' => $this->assignee->name,
             ] : null),
+            'created_by' => $this->whenLoaded('creator', fn () => $this->creator ? [
+                'id' => $this->creator->id,
+                'name' => $this->creator->name,
+            ] : null),
             'first_responded_at' => $this->first_responded_at,
             'solved_at' => $this->solved_at,
             'closed_at' => $this->closed_at,

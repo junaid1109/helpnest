@@ -53,6 +53,13 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
                 Route::get('tickets', [TicketController::class, 'index'])->name('tickets.index');
                 Route::post('tickets', [TicketController::class, 'store'])->name('tickets.store');
 
+                // Tickets are addressed by their number inside the workspace, e.g. /workspaces/acme/tickets/42.
+                Route::scopeBindings()->group(function () {
+                    Route::get('tickets/{ticket:number}', [TicketController::class, 'show'])->name('tickets.show');
+                    Route::patch('tickets/{ticket:number}', [TicketController::class, 'update'])->name('tickets.update');
+                    Route::delete('tickets/{ticket:number}', [TicketController::class, 'destroy'])->name('tickets.destroy');
+                });
+
                 Route::get('invitations', [WorkspaceInvitationController::class, 'index'])->name('invitations.index');
                 Route::post('invitations', [WorkspaceInvitationController::class, 'store'])->name('invitations.store');
                 Route::delete('invitations/{invitation}', [WorkspaceInvitationController::class, 'destroy'])->name('invitations.destroy');
