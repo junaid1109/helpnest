@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\InvitationAcceptanceController;
 use App\Http\Controllers\Api\V1\ProfileController;
+use App\Http\Controllers\Api\V1\TicketAssignmentController;
 use App\Http\Controllers\Api\V1\TicketController;
 use App\Http\Controllers\Api\V1\TicketMessageController;
 use App\Http\Controllers\Api\V1\WorkspaceController;
@@ -59,6 +60,8 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
                     Route::get('tickets/{ticket:number}', [TicketController::class, 'show'])->name('tickets.show');
                     Route::patch('tickets/{ticket:number}', [TicketController::class, 'update'])->name('tickets.update');
                     Route::delete('tickets/{ticket:number}', [TicketController::class, 'destroy'])->name('tickets.destroy');
+
+                    Route::put('tickets/{ticket:number}/assignee', TicketAssignmentController::class)->name('tickets.assign');
 
                     Route::get('tickets/{ticket:number}/messages', [TicketMessageController::class, 'index'])->name('tickets.messages.index');
                     Route::post('tickets/{ticket:number}/messages', [TicketMessageController::class, 'store'])->name('tickets.messages.store');

@@ -13,6 +13,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class TicketService
 {
@@ -55,6 +56,26 @@ class TicketService
         $ticket->fill($data)->save();
 
         return $ticket;
+    }
+
+    /**
+     * Hand the ticket to a member of its workspace, or pass null to unassign it.
+     */
+    public function assign(Ticket $ticket, ?User $assignee): Ticket
+    {
+        if ($assignee !== null && ! $ticket->workspace->hasMember($assignee)) {
+            throw ValidationException::withMessages([
+                'assignee_id' => 'The assignee must be a member of this workspace.',
+            ]);
+        }
+
+        $ticket->assignee_id = $assignee?->id;
+
+        if ($ticket->isDirty('assignee_id')) {
+            $ticket->save();
+        }
+
+        return $ticket->setRelation('assignee', $assignee);
     }
 
     /**

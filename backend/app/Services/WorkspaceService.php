@@ -55,7 +55,13 @@ class WorkspaceService
     {
         $this->guardOwner($workspace, $member);
 
-        $workspace->members()->detach($member->id);
+        DB::transaction(function () use ($workspace, $member) {
+            $workspace->members()->detach($member->id);
+
+            // Their open work goes back to the queue instead of waiting on someone who left.
+            $workspace->tickets()->assignedTo($member)->update(['assignee_id' => null]);
+        });
+
         $workspace->rememberRole($member, null);
     }
 

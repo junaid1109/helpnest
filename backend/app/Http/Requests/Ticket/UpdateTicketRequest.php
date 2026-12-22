@@ -44,7 +44,7 @@ class UpdateTicketRequest extends FormRequest
         return [
             'customer_id.exists' => 'That customer does not belong to this workspace.',
             'status.prohibited' => 'Use the status endpoint to change a ticket\'s status.',
-            'assignee_id.prohibited' => 'Use the assign endpoint to change who works on a ticket.',
+            'assignee_id.prohibited' => 'Use PUT /tickets/{number}/assignee to change who works on a ticket.',
             'number.prohibited' => 'Ticket numbers cannot be changed.',
         ];
     }
