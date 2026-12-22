@@ -30,6 +30,32 @@ enum TicketStatus: string
     }
 
     /**
+     * Where a ticket may go next. Closed is final: a closed conversation is reopened as a new ticket.
+     *
+     * @return list<self>
+     */
+    public function transitions(): array
+    {
+        return match ($this) {
+            self::Open => [self::Pending, self::OnHold, self::Solved],
+            self::Pending => [self::Open, self::OnHold, self::Solved],
+            self::OnHold => [self::Open, self::Pending, self::Solved],
+            self::Solved => [self::Open, self::Closed],
+            self::Closed => [],
+        };
+    }
+
+    public function canTransitionTo(self $next): bool
+    {
+        return in_array($next, $this->transitions(), true);
+    }
+
+    public function isFinal(): bool
+    {
+        return $this->transitions() === [];
+    }
+
+    /**
      * @return list<self>
      */
     public static function active(): array

@@ -133,6 +133,7 @@ All endpoints are prefixed with `/api/v1` and return JSON. Authenticated routes 
 | PATCH | `/workspaces/{slug}/tickets/{number}` | Edit subject, priority, channel or customer |
 | DELETE | `/workspaces/{slug}/tickets/{number}` | Soft delete a ticket (owner, admin) |
 | PUT | `/workspaces/{slug}/tickets/{number}/assignee` | Assign to a member (`assignee_id`, `"me"`, or `null` to unassign) |
+| PUT | `/workspaces/{slug}/tickets/{number}/status` | Move to open, pending, on_hold, solved or closed; only allowed steps (see `next_statuses`) |
 | GET | `/workspaces/{slug}/tickets/{number}/messages` | The conversation, oldest first; `type=reply` leaves out internal notes |
 | POST | `/workspaces/{slug}/tickets/{number}/messages` | Add a public `reply` or an internal `note` |
 | GET | `/workspaces/{slug}/members` | List team members |

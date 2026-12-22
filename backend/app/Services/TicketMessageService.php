@@ -12,6 +12,8 @@ use Illuminate\Validation\ValidationException;
 
 class TicketMessageService
 {
+    public function __construct(private readonly TicketStatusService $statuses) {}
+
     /**
      * Add a public reply or an internal note from a team member.
      */
@@ -53,6 +55,7 @@ class TicketMessageService
                 'body' => $body,
             ]);
 
+            $this->statuses->reopenForCustomerReply($ticket);
             $ticket->touch();
             $ticket->customer?->forceFill(['last_contacted_at' => now()])->save();
 

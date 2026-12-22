@@ -22,6 +22,7 @@ class TicketResource extends JsonResource
             'reference' => $this->reference,
             'subject' => $this->subject,
             'status' => $this->status->value,
+            'next_statuses' => array_map(fn ($status) => $status->value, $this->status->transitions()),
             'priority' => $this->priority->value,
             'channel' => $this->channel->value,
             'customer' => CustomerResource::make($this->whenLoaded('customer')),
