@@ -104,6 +104,16 @@ class Ticket extends Model
     }
 
     /**
+     * Who changed what and when, oldest first.
+     *
+     * @return HasMany<TicketActivity, $this>
+     */
+    public function activities(): HasMany
+    {
+        return $this->hasMany(TicketActivity::class)->orderBy('created_at')->orderBy('id');
+    }
+
+    /**
      * @return BelongsTo<User, $this>
      */
     public function assignee(): BelongsTo

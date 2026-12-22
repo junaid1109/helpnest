@@ -43,7 +43,7 @@ class TicketController extends Controller
 
     public function update(UpdateTicketRequest $request, Workspace $workspace, Ticket $ticket): TicketResource
     {
-        $ticket = $this->tickets->update($ticket, $request->validated());
+        $ticket = $this->tickets->update($ticket, $request->validated(), $request->user());
 
         return TicketResource::make($ticket->load(['customer', 'assignee', 'creator']));
     }

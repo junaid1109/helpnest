@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\TicketChannel;
+use App\Enums\TicketEvent;
 use App\Enums\TicketPriority;
 use App\Enums\TicketStatus;
 use App\Models\Customer;
@@ -17,6 +18,8 @@ use Illuminate\Validation\ValidationException;
 
 class TicketService
 {
+    public function __construct(private readonly TicketActivityLogger $activity) {}
+
     /**
      * @param  array{subject: string, priority?: string, channel?: string, assignee_id?: int|null, customer_id?: int, customer?: array{email: string, name?: string|null}}  $data
      */
@@ -42,6 +45,14 @@ class TicketService
 
             $customer->forceFill(['last_contacted_at' => now()])->save();
 
+            $this->activity->record($ticket, TicketEvent::Created, $author);
+
+            if ($ticket->assignee_id !== null) {
+                $this->activity->record($ticket, TicketEvent::Assigned, $author, [
+                    'assignee' => ['from' => null, 'to' => $ticket->assignee?->name],
+                ]);
+            }
+
             return $ticket->load(['customer', 'assignee']);
         });
     }
@@ -51,17 +62,24 @@ class TicketService
      *
      * @param  array{subject?: string, priority?: string, channel?: string, customer_id?: int}  $data
      */
-    public function update(Ticket $ticket, array $data): Ticket
+    public function update(Ticket $ticket, array $data, ?User $actor = null): Ticket
     {
-        $ticket->fill($data)->save();
+        return DB::transaction(function () use ($ticket, $data, $actor) {
+            $before = $this->activity->snapshot($ticket);
+            $ticket->fill($data)->save();
 
-        return $ticket;
+            if ($changes = $this->activity->diff($before, $ticket)) {
+                $this->activity->record($ticket, TicketEvent::Updated, $actor, $changes);
+            }
+
+            return $ticket;
+        });
     }
 
     /**
      * Hand the ticket to a member of its workspace, or pass null to unassign it.
      */
-    public function assign(Ticket $ticket, ?User $assignee): Ticket
+    public function assign(Ticket $ticket, ?User $assignee, ?User $actor = null): Ticket
     {
         if ($assignee !== null && ! $ticket->workspace->hasMember($assignee)) {
             throw ValidationException::withMessages([
@@ -69,10 +87,19 @@ class TicketService
             ]);
         }
 
+        $previous = $ticket->assignee_id === null ? null : User::whereKey($ticket->assignee_id)->value('name');
         $ticket->assignee_id = $assignee?->id;
 
         if ($ticket->isDirty('assignee_id')) {
-            $ticket->save();
+            DB::transaction(function () use ($ticket, $assignee, $actor, $previous) {
+                $ticket->save();
+                $this->activity->record(
+                    $ticket,
+                    $assignee ? TicketEvent::Assigned : TicketEvent::Unassigned,
+                    $actor,
+                    ['assignee' => ['from' => $previous, 'to' => $assignee?->name]],
+                );
+            });
         }
 
         return $ticket->setRelation('assignee', $assignee);

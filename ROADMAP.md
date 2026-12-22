@@ -29,7 +29,7 @@ tick the box in the same commit that ships the item.
 - [x] 19. Ticket messages: public replies and internal notes
 - [x] 20. Assign ticket to an agent, with validation that the agent belongs to the workspace
 - [x] 21. Ticket status transitions (open, pending, on hold, solved, closed) as a state machine
-- [ ] 22. Ticket activity log (who changed what and when)
+- [x] 22. Ticket activity log (who changed what and when)
 - [ ] 23. Tickets inbox page with filters and saved views (My open, Unassigned, All)
 - [ ] 24. Ticket detail page with conversation thread and reply composer
 - [ ] 25. Internal note composer with visual distinction from public replies

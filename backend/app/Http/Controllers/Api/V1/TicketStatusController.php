@@ -16,7 +16,7 @@ class TicketStatusController extends Controller
 
     public function __invoke(ChangeTicketStatusRequest $request, Workspace $workspace, Ticket $ticket): TicketResource
     {
-        $ticket = $this->statuses->transition($ticket, TicketStatus::from($request->validated('status')));
+        $ticket = $this->statuses->transition($ticket, TicketStatus::from($request->validated('status')), $request->user());
 
         return TicketResource::make($ticket->load(['customer', 'assignee', 'creator']));
     }

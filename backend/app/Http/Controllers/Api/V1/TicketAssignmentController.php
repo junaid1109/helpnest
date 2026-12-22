@@ -19,7 +19,7 @@ class TicketAssignmentController extends Controller
         $assigneeId = $request->validated('assignee_id');
         $assignee = $assigneeId === null ? null : User::findOrFail($assigneeId);
 
-        $ticket = $this->tickets->assign($ticket, $assignee);
+        $ticket = $this->tickets->assign($ticket, $assignee, $request->user());
 
         return TicketResource::make($ticket->load(['customer', 'assignee', 'creator']));
     }

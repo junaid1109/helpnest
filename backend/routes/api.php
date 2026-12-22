@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\InvitationAcceptanceController;
 use App\Http\Controllers\Api\V1\ProfileController;
+use App\Http\Controllers\Api\V1\TicketActivityController;
 use App\Http\Controllers\Api\V1\TicketAssignmentController;
 use App\Http\Controllers\Api\V1\TicketController;
 use App\Http\Controllers\Api\V1\TicketMessageController;
@@ -64,6 +65,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
 
                     Route::put('tickets/{ticket:number}/assignee', TicketAssignmentController::class)->name('tickets.assign');
                     Route::put('tickets/{ticket:number}/status', TicketStatusController::class)->name('tickets.status');
+                    Route::get('tickets/{ticket:number}/activity', TicketActivityController::class)->name('tickets.activity');
 
                     Route::get('tickets/{ticket:number}/messages', [TicketMessageController::class, 'index'])->name('tickets.messages.index');
                     Route::post('tickets/{ticket:number}/messages', [TicketMessageController::class, 'store'])->name('tickets.messages.store');

@@ -2,16 +2,21 @@
 
 namespace App\Services;
 
+use App\Enums\TicketEvent;
 use App\Enums\TicketStatus;
 use App\Exceptions\InvalidTicketTransition;
 use App\Models\Ticket;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
 
 /**
  * The one place a ticket's status changes, so the lifecycle timestamps always agree with it.
  */
 class TicketStatusService
 {
-    public function transition(Ticket $ticket, TicketStatus $next): Ticket
+    public function __construct(private readonly TicketActivityLogger $activity) {}
+
+    public function transition(Ticket $ticket, TicketStatus $next, ?User $actor = null): Ticket
     {
         $current = $ticket->status;
 
@@ -32,7 +37,12 @@ class TicketStatusService
             default => $ticket->solved_at = null,
         };
 
-        $ticket->save();
+        DB::transaction(function () use ($ticket, $current, $next, $actor) {
+            $ticket->save();
+            $this->activity->record($ticket, TicketEvent::StatusChanged, $actor, [
+                'status' => ['from' => $current->value, 'to' => $next->value],
+            ]);
+        });
 
         return $ticket;
     }
