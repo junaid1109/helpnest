@@ -91,7 +91,7 @@ describe('TicketDetailView', () => {
     expect(wrapper.get('[data-test="subject"]').text()).toBe('#7Checkout page is blank')
     expect(wrapper.get('[data-test="customer"]').text()).toBe('Usman Tariq')
     expect(wrapper.get('[data-test="message-reply"]').text()).toContain('My checkout is broken.')
-    expect(wrapper.get('[data-test="message-note"]').text()).toContain('internal note')
+    expect(wrapper.get('[data-test="message-note"]').text()).toContain('Internal note')
   })
 
   it('only offers the statuses the ticket can move to', async () => {
@@ -141,12 +141,44 @@ describe('TicketDetailView', () => {
     })
     const wrapper = await mountDetail()
 
-    await wrapper.get('[data-test="reply-body"]').setValue('Fixed, please try again.')
+    await wrapper.get('[data-test="message-body"]').setValue('Fixed, please try again.')
     await wrapper.get('form').trigger('submit')
     await flushPromises()
 
     expect(wrapper.findAll('[data-test="message-reply"]')).toHaveLength(2)
     expect(ticketService.get).toHaveBeenCalledTimes(2)
+  })
+
+  it('adds an internal note without reloading the ticket', async () => {
+    vi.mocked(ticketService.postMessage).mockResolvedValue({
+      id: 4,
+      type: 'note',
+      body: 'Called the customer.',
+      author: { type: 'agent', id: 2, name: 'Hina' },
+      created_at: '2026-12-23T09:10:00Z',
+    })
+    const wrapper = await mountDetail()
+
+    await wrapper.get('[data-test="tab-note"]').trigger('click')
+    await wrapper.get('[data-test="message-body"]').setValue('Called the customer.')
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+
+    expect(wrapper.findAll('[data-test="message-note"]')).toHaveLength(2)
+    expect(ticketService.get).toHaveBeenCalledTimes(1)
+  })
+
+  it('locks replies but keeps notes on a closed ticket', async () => {
+    vi.mocked(ticketService.get).mockResolvedValue({
+      ...ticket,
+      status: 'closed',
+      next_statuses: [],
+    })
+
+    const wrapper = await mountDetail()
+
+    expect(wrapper.get('[data-test="composer"]').attributes('data-mode')).toBe('note')
+    expect(wrapper.get('[data-test="status-change"]').attributes('disabled')).toBeDefined()
   })
 
   it('shows an error when the ticket cannot be loaded', async () => {

@@ -3,7 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 
 import ConversationThread from '@/components/tickets/ConversationThread.vue'
-import ReplyComposer from '@/components/tickets/ReplyComposer.vue'
+import MessageComposer from '@/components/tickets/MessageComposer.vue'
 import TicketBadge from '@/components/tickets/TicketBadge.vue'
 import { useCurrentWorkspace } from '@/composables/useCurrentWorkspace'
 import { errorMessage } from '@/lib/http'
@@ -72,8 +72,11 @@ function toggleMine() {
 
 function onSent(message: TicketMessage) {
   messages.value = [...messages.value, message]
-  // A first reply sets the response time on the server, so refresh the ticket quietly.
-  void ticketService.get(slug.value, number.value).then((fresh) => (ticket.value = fresh))
+
+  if (message.type === 'reply') {
+    // A first reply sets the response time on the server, so refresh the ticket quietly.
+    void ticketService.get(slug.value, number.value).then((fresh) => (ticket.value = fresh))
+  }
 }
 </script>
 
@@ -107,10 +110,10 @@ function onSent(message: TicketMessage) {
     <div class="grid gap-6 p-8 lg:grid-cols-[1fr_18rem]">
       <section class="space-y-6">
         <ConversationThread :messages="messages" />
-        <ReplyComposer
+        <MessageComposer
           :workspace="slug"
           :number="ticket.number"
-          :disabled="ticket.status === 'closed'"
+          :replies-locked="ticket.status === 'closed'"
           @sent="onSent"
         />
       </section>

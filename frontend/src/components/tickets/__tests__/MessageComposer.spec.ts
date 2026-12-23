@@ -1,0 +1,129 @@
+import { AxiosError, AxiosHeaders } from 'axios'
+import { flushPromises, mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+
+import MessageComposer from '@/components/tickets/MessageComposer.vue'
+import { ticketService } from '@/services/tickets'
+import type { MessageType, TicketMessage } from '@/types/api'
+
+vi.mock('@/services/tickets', () => ({
+  ticketService: { postMessage: vi.fn<typeof ticketService.postMessage>() },
+}))
+
+afterEach(() => vi.clearAllMocks())
+
+function message(type: MessageType, body: string): TicketMessage {
+  return {
+    id: 5,
+    type,
+    body,
+    author: { type: 'agent', id: 2, name: 'Hina' },
+    created_at: '2026-12-23T09:00:00Z',
+  }
+}
+
+function mountComposer(repliesLocked = false) {
+  return mount(MessageComposer, { props: { workspace: 'acme', number: 7, repliesLocked } })
+}
+
+describe('MessageComposer', () => {
+  it('starts on a public reply and sends it trimmed', async () => {
+    vi.mocked(ticketService.postMessage).mockResolvedValue(message('reply', 'We fixed it.'))
+    const wrapper = mountComposer()
+
+    expect(wrapper.get('[data-test="composer"]').attributes('data-mode')).toBe('reply')
+
+    await wrapper.get('[data-test="message-body"]').setValue('  We fixed it.  ')
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+
+    expect(ticketService.postMessage).toHaveBeenCalledWith('acme', 7, {
+      type: 'reply',
+      body: 'We fixed it.',
+    })
+    expect(wrapper.emitted('sent')?.[0]).toEqual([message('reply', 'We fixed it.')])
+    expect((wrapper.get('textarea').element as HTMLTextAreaElement).value).toBe('')
+  })
+
+  it('switches to an internal note that looks and reads differently', async () => {
+    vi.mocked(ticketService.postMessage).mockResolvedValue(message('note', 'Safari bug.'))
+    const wrapper = mountComposer()
+
+    await wrapper.get('[data-test="tab-note"]').trigger('click')
+
+    const composer = wrapper.get('[data-test="composer"]')
+    expect(composer.attributes('data-mode')).toBe('note')
+    expect(composer.classes()).toContain('bg-amber-50')
+    expect(wrapper.get('[data-test="hint"]').text()).toBe('Only your team sees internal notes.')
+    expect(wrapper.get('[data-test="send"]').text()).toBe('Add note')
+
+    await wrapper.get('textarea').setValue('Safari bug.')
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+
+    expect(ticketService.postMessage).toHaveBeenCalledWith('acme', 7, {
+      type: 'note',
+      body: 'Safari bug.',
+    })
+  })
+
+  it('keeps a separate draft for the reply and the note', async () => {
+    const wrapper = mountComposer()
+
+    await wrapper.get('textarea').setValue('Draft reply')
+    await wrapper.get('[data-test="tab-note"]').trigger('click')
+    expect((wrapper.get('textarea').element as HTMLTextAreaElement).value).toBe('')
+
+    await wrapper.get('textarea').setValue('Draft note')
+    await wrapper.get('[data-test="tab-reply"]').trigger('click')
+    expect((wrapper.get('textarea').element as HTMLTextAreaElement).value).toBe('Draft reply')
+  })
+
+  it('sends with Ctrl+Enter', async () => {
+    vi.mocked(ticketService.postMessage).mockResolvedValue(message('reply', 'Quick'))
+    const wrapper = mountComposer()
+
+    await wrapper.get('textarea').setValue('Quick')
+    await wrapper.get('textarea').trigger('keydown', { key: 'Enter', ctrlKey: true })
+    await flushPromises()
+
+    expect(ticketService.postMessage).toHaveBeenCalledOnce()
+  })
+
+  it('does not send an empty message', async () => {
+    const wrapper = mountComposer()
+
+    await wrapper.get('textarea').setValue('   ')
+    await wrapper.get('form').trigger('submit')
+
+    expect(ticketService.postMessage).not.toHaveBeenCalled()
+    expect(wrapper.get('[data-test="send"]').attributes('disabled')).toBeDefined()
+  })
+
+  it('only allows notes on a closed ticket', () => {
+    const wrapper = mountComposer(true)
+
+    expect(wrapper.get('[data-test="composer"]').attributes('data-mode')).toBe('note')
+    expect(wrapper.get('[data-test="tab-reply"]').attributes('disabled')).toBeDefined()
+  })
+
+  it('shows the reason the server refused the message', async () => {
+    const headers = new AxiosHeaders()
+    vi.mocked(ticketService.postMessage).mockRejectedValue(
+      new AxiosError('Unprocessable', 'ERR_BAD_REQUEST', { headers }, null, {
+        status: 422,
+        statusText: 'Unprocessable Content',
+        headers,
+        config: { headers },
+        data: { message: 'Closed', errors: { type: ['This ticket is closed.'] } },
+      }),
+    )
+    const wrapper = mountComposer()
+
+    await wrapper.get('textarea').setValue('Hello')
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+
+    expect(wrapper.get('[data-test="composer-error"]').text()).toBe('This ticket is closed.')
+  })
+})
