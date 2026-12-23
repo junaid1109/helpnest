@@ -51,3 +51,45 @@ export interface InvitationPreview {
   expires_at: string
   has_account: boolean
 }
+
+export type TicketStatus = 'open' | 'pending' | 'on_hold' | 'solved' | 'closed'
+export type TicketPriority = 'low' | 'normal' | 'high' | 'urgent'
+export type TicketChannel = 'web' | 'email' | 'chat' | 'phone' | 'api'
+
+export interface Customer {
+  id: number
+  name: string
+  email: string
+  company: string | null
+}
+
+export interface Ticket {
+  id: number
+  number: number
+  reference: string
+  subject: string
+  status: TicketStatus
+  next_statuses: TicketStatus[]
+  priority: TicketPriority
+  channel: TicketChannel
+  customer?: Customer | null
+  assignee?: { id: number; name: string } | null
+  created_by?: { id: number; name: string } | null
+  first_responded_at: string | null
+  solved_at: string | null
+  closed_at: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface Paginated<T> {
+  data: T[]
+  meta: {
+    current_page: number
+    last_page: number
+    per_page: number
+    total: number
+    from: number | null
+    to: number | null
+  }
+}
