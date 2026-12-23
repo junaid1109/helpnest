@@ -50,7 +50,10 @@ function page(data: Ticket[], meta: Partial<Paginated<Ticket>['meta']> = {}): Pa
 async function mountAt(path: string) {
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: [{ path: '/w/:workspace/tickets', name: 'tickets', component: TicketsInboxView }],
+    routes: [
+      { path: '/w/:workspace/tickets', name: 'tickets', component: TicketsInboxView },
+      { path: '/w/:workspace/tickets/:number', name: 'tickets.show', component: TicketsInboxView },
+    ],
   })
   await router.push(path)
   await router.isReady()
@@ -80,6 +83,7 @@ describe('TicketsInboxView', () => {
     expect(row).toContain('Usman Tariq')
     expect(row).toContain('Urgent')
     expect(row).toContain('Unassigned')
+    expect(wrapper.get('[data-test="ticket-row"] a').attributes('href')).toBe('/w/acme/tickets/1')
   })
 
   it('switches saved view through the URL', async () => {

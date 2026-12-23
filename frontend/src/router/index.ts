@@ -64,6 +64,11 @@ const router = createRouter({
           component: () => import('@/views/tickets/TicketsInboxView.vue'),
         },
         {
+          path: 'tickets/:number(\\d+)',
+          name: 'tickets.show',
+          component: () => import('@/views/tickets/TicketDetailView.vue'),
+        },
+        {
           path: 'team',
           name: 'members',
           component: () => import('@/views/workspace/MembersView.vue'),

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import TicketBadge from '@/components/tickets/TicketBadge.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
@@ -158,7 +158,12 @@ function since(date: string) {
           <tr v-for="ticket in result?.data ?? []" :key="ticket.id" data-test="ticket-row">
             <td class="px-4 py-3">
               <span class="mr-2 text-slate-400">{{ ticket.reference }}</span>
-              <span class="font-medium text-slate-900">{{ ticket.subject }}</span>
+              <RouterLink
+                :to="{ name: 'tickets.show', params: { workspace: slug, number: ticket.number } }"
+                class="font-medium text-slate-900 hover:text-brand-700 hover:underline"
+              >
+                {{ ticket.subject }}
+              </RouterLink>
             </td>
             <td class="px-4 py-3 text-slate-600">{{ ticket.customer?.name ?? 'Unknown' }}</td>
             <td class="px-4 py-3"><TicketBadge kind="status" :value="ticket.status" /></td>

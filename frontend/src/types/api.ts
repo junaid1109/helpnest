@@ -93,3 +93,13 @@ export interface Paginated<T> {
     to: number | null
   }
 }
+
+export type MessageType = 'reply' | 'note'
+
+export interface TicketMessage {
+  id: number
+  type: MessageType
+  body: string
+  author: { type: 'agent' | 'customer'; id: number | null; name: string }
+  created_at: string
+}
