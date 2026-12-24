@@ -18,6 +18,7 @@ function message(type: MessageType, body: string): TicketMessage {
     type,
     body,
     author: { type: 'agent', id: 2, name: 'Hina' },
+    attachments: [],
     created_at: '2026-12-23T09:00:00Z',
   }
 }
@@ -125,5 +126,44 @@ describe('MessageComposer', () => {
     await flushPromises()
 
     expect(wrapper.get('[data-test="composer-error"]').text()).toBe('This ticket is closed.')
+  })
+
+  it('attaches files, shows them and sends them with the message', async () => {
+    vi.mocked(ticketService.postMessage).mockResolvedValue(message('reply', ''))
+    const wrapper = mountComposer()
+    const input = wrapper.get('[data-test="file-input"]')
+    const screenshot = new File(['png'], 'screenshot.png', { type: 'image/png' })
+    Object.defineProperty(input.element, 'files', { value: [screenshot], configurable: true })
+
+    await input.trigger('change')
+
+    expect(wrapper.get('[data-test="pending-file"]').text()).toContain('screenshot.png')
+    expect(wrapper.get('[data-test="send"]').attributes('disabled')).toBeUndefined()
+
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+
+    expect(ticketService.postMessage).toHaveBeenCalledWith('acme', 7, {
+      type: 'reply',
+      body: '',
+      files: [screenshot],
+    })
+    expect(wrapper.find('[data-test="pending-file"]').exists()).toBe(false)
+  })
+
+  it('refuses files the server would refuse', async () => {
+    const wrapper = mountComposer()
+    const input = wrapper.get('[data-test="file-input"]')
+    Object.defineProperty(input.element, 'files', {
+      value: [new File(['x'], 'setup.exe')],
+      configurable: true,
+    })
+
+    await input.trigger('change')
+
+    expect(wrapper.find('[data-test="pending-file"]').exists()).toBe(false)
+    expect(wrapper.get('[data-test="file-problem"]').text()).toBe(
+      'setup.exe is a type of file that cannot be attached.',
+    )
   })
 })

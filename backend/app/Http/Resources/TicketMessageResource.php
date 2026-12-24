@@ -21,6 +21,7 @@ class TicketMessageResource extends JsonResource
             'type' => $this->type->value,
             'body' => $this->body,
             'author' => $this->author(),
+            'attachments' => MessageAttachmentResource::collection($this->whenLoaded('attachments', fn () => $this->attachments, [])),
             'created_at' => $this->created_at,
         ];
     }

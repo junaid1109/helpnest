@@ -1,7 +1,23 @@
 <script setup lang="ts">
-import type { TicketMessage } from '@/types/api'
+import { ref } from 'vue'
 
-defineProps<{ messages: TicketMessage[] }>()
+import { formatBytes } from '@/lib/attachments'
+import { errorMessage } from '@/lib/http'
+import { ticketService } from '@/services/tickets'
+import type { MessageAttachment, TicketMessage } from '@/types/api'
+
+const props = defineProps<{ messages: TicketMessage[]; workspace: string; number: number }>()
+
+const downloadError = ref('')
+
+async function download(attachment: MessageAttachment) {
+  downloadError.value = ''
+  try {
+    await ticketService.downloadAttachment(props.workspace, props.number, attachment)
+  } catch (e) {
+    downloadError.value = errorMessage(e)
+  }
+}
 
 function when(date: string) {
   return new Date(date).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
@@ -9,6 +25,9 @@ function when(date: string) {
 </script>
 
 <template>
+  <p v-if="downloadError" class="mb-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+    {{ downloadError }}
+  </p>
   <ol class="space-y-4" aria-label="Conversation">
     <li
       v-for="message in messages"
@@ -36,7 +55,22 @@ function when(date: string) {
         </span>
         <time :datetime="message.created_at">{{ when(message.created_at) }}</time>
       </header>
-      <p class="text-sm whitespace-pre-line text-slate-700">{{ message.body }}</p>
+      <p v-if="message.body" class="text-sm whitespace-pre-line text-slate-700">
+        {{ message.body }}
+      </p>
+      <ul v-if="message.attachments?.length" class="mt-3 flex flex-wrap gap-2">
+        <li v-for="attachment in message.attachments" :key="attachment.id">
+          <button
+            type="button"
+            class="flex items-center gap-2 rounded-md border border-slate-200 bg-white px-2 py-1 text-xs hover:border-brand-300"
+            data-test="attachment"
+            @click="download(attachment)"
+          >
+            <span class="font-medium text-slate-700">{{ attachment.name }}</span>
+            <span class="text-slate-400">{{ formatBytes(attachment.size) }}</span>
+          </button>
+        </li>
+      </ul>
     </li>
     <li v-if="messages.length === 0" class="text-sm text-slate-500" data-test="no-messages">
       No messages yet.

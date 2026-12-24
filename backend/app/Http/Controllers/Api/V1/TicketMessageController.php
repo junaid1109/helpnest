@@ -30,7 +30,7 @@ class TicketMessageController extends Controller
         $request->validate(['type' => ['sometimes', Rule::enum(MessageType::class)]]);
 
         $messages = $ticket->messages()
-            ->with(['user:id,name', 'customer:id,name'])
+            ->with(['user:id,name', 'customer:id,name', 'attachments'])
             ->when($request->query('type'), fn ($query, string $type) => $query->where('type', $type))
             ->get();
 
@@ -44,6 +44,7 @@ class TicketMessageController extends Controller
             $request->user(),
             $request->messageType(),
             $request->validated('body'),
+            $request->uploadedFiles(),
         );
 
         return TicketMessageResource::make($message)->response()->setStatusCode(Response::HTTP_CREATED);

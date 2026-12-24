@@ -4,11 +4,15 @@ namespace App\Services;
 
 use App\Enums\MessageType;
 use App\Enums\TicketStatus;
+use App\Models\MessageAttachment;
 use App\Models\Ticket;
 use App\Models\TicketMessage;
 use App\Models\User;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Throwable;
 
 class TicketMessageService
 {
@@ -17,7 +21,10 @@ class TicketMessageService
     /**
      * Add a public reply or an internal note from a team member.
      */
-    public function postFromAgent(Ticket $ticket, User $author, MessageType $type, string $body): TicketMessage
+    /**
+     * @param  list<UploadedFile>  $files
+     */
+    public function postFromAgent(Ticket $ticket, User $author, MessageType $type, ?string $body, array $files = []): TicketMessage
     {
         if ($type->isPublic() && $ticket->status === TicketStatus::Closed) {
             throw ValidationException::withMessages([
@@ -25,22 +32,62 @@ class TicketMessageService
             ]);
         }
 
-        return DB::transaction(function () use ($ticket, $author, $type, $body) {
-            $message = $ticket->messages()->create([
-                'type' => $type,
-                'user_id' => $author->id,
-                'body' => $body,
-            ]);
+        $stored = [];
 
-            // The first public answer from the team is what first response time is measured to.
-            if ($type->isPublic() && $ticket->first_responded_at === null) {
-                $ticket->first_responded_at = $message->created_at;
+        try {
+            return DB::transaction(function () use ($ticket, $author, $type, $body, $files, &$stored) {
+                $message = $ticket->messages()->create([
+                    'type' => $type,
+                    'user_id' => $author->id,
+                    'body' => $body ?? '',
+                ]);
+
+                foreach ($files as $file) {
+                    $stored[] = $this->storeAttachment($ticket, $message, $file);
+                }
+
+                return $this->afterAgentMessage($ticket, $author, $type, $message->load('attachments'));
+            });
+        } catch (Throwable $e) {
+            // Nothing was saved, so files already written to disk are orphans.
+            foreach ($stored as $attachment) {
+                $attachment->deleteFile();
             }
 
-            $ticket->touch();
+            throw $e;
+        }
+    }
 
-            return $message->setRelation('user', $author);
-        });
+    private function afterAgentMessage(Ticket $ticket, User $author, MessageType $type, TicketMessage $message): TicketMessage
+    {
+        // The first public answer from the team is what first response time is measured to.
+        if ($type->isPublic() && $ticket->first_responded_at === null) {
+            $ticket->first_responded_at = $message->created_at;
+        }
+
+        $ticket->touch();
+
+        return $message->setRelation('user', $author);
+    }
+
+    private function storeAttachment(Ticket $ticket, TicketMessage $message, UploadedFile $file): MessageAttachment
+    {
+        $disk = config('helpnest.attachments.disk');
+        $extension = strtolower($file->guessExtension() ?: $file->getClientOriginalExtension());
+        $path = $file->storeAs(
+            "attachments/{$ticket->workspace_id}/{$ticket->id}",
+            Str::uuid().($extension ? ".{$extension}" : ''),
+            $disk,
+        );
+
+        return $message->attachments()->create([
+            'disk' => $disk,
+            'path' => $path,
+            // Keep the name people recognise, without any folder part a browser may have sent.
+            'original_name' => Str::limit(basename($file->getClientOriginalName()), 200, ''),
+            'mime_type' => $file->getMimeType() ?? 'application/octet-stream',
+            'size' => $file->getSize(),
+        ]);
     }
 
     /**

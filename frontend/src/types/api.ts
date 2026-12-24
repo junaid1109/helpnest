@@ -96,10 +96,18 @@ export interface Paginated<T> {
 
 export type MessageType = 'reply' | 'note'
 
+export interface MessageAttachment {
+  id: number
+  name: string
+  size: number
+  mime_type: string
+}
+
 export interface TicketMessage {
   id: number
   type: MessageType
   body: string
   author: { type: 'agent' | 'customer'; id: number | null; name: string }
+  attachments: MessageAttachment[]
   created_at: string
 }

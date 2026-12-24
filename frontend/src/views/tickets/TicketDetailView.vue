@@ -109,7 +109,7 @@ function onSent(message: TicketMessage) {
 
     <div class="grid gap-6 p-8 lg:grid-cols-[1fr_18rem]">
       <section class="space-y-6">
-        <ConversationThread :messages="messages" />
+        <ConversationThread :messages="messages" :workspace="slug" :number="ticket.number" />
         <MessageComposer
           :workspace="slug"
           :number="ticket.number"

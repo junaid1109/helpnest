@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
@@ -108,6 +109,16 @@ class Ticket extends Model
     public function messages(): HasMany
     {
         return $this->hasMany(TicketMessage::class)->chronological();
+    }
+
+    /**
+     * Every file attached to the ticket's messages. Also scopes attachment URLs to their ticket.
+     *
+     * @return HasManyThrough<MessageAttachment, TicketMessage, $this>
+     */
+    public function attachments(): HasManyThrough
+    {
+        return $this->hasManyThrough(MessageAttachment::class, TicketMessage::class);
     }
 
     /**

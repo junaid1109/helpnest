@@ -15,6 +15,7 @@ vi.mock('@/services/tickets', () => ({
     postMessage: vi.fn<typeof ticketService.postMessage>(),
     setStatus: vi.fn<typeof ticketService.setStatus>(),
     assign: vi.fn<typeof ticketService.assign>(),
+    downloadAttachment: vi.fn<typeof ticketService.downloadAttachment>(),
   },
 }))
 
@@ -42,6 +43,7 @@ const conversation: TicketMessage[] = [
     type: 'reply',
     body: 'My checkout is broken.',
     author: { type: 'customer', id: 3, name: 'Usman Tariq' },
+    attachments: [{ id: 9, name: 'screenshot.png', size: 2048, mime_type: 'image/png' }],
     created_at: '2026-12-23T08:00:00Z',
   },
   {
@@ -49,6 +51,7 @@ const conversation: TicketMessage[] = [
     type: 'note',
     body: 'Looks like the Safari bug.',
     author: { type: 'agent', id: 2, name: 'Hina' },
+    attachments: [],
     created_at: '2026-12-23T08:05:00Z',
   },
 ]
@@ -94,6 +97,24 @@ describe('TicketDetailView', () => {
     expect(wrapper.get('[data-test="message-note"]').text()).toContain('Internal note')
   })
 
+  it('downloads an attachment through the API', async () => {
+    vi.mocked(ticketService.downloadAttachment).mockResolvedValue()
+    const wrapper = await mountDetail()
+
+    const chip = wrapper.get('[data-test="attachment"]')
+    expect(chip.text()).toContain('screenshot.png')
+    expect(chip.text()).toContain('2 KB')
+
+    await chip.trigger('click')
+
+    expect(ticketService.downloadAttachment).toHaveBeenCalledWith('acme', 7, {
+      id: 9,
+      name: 'screenshot.png',
+      size: 2048,
+      mime_type: 'image/png',
+    })
+  })
+
   it('only offers the statuses the ticket can move to', async () => {
     const wrapper = await mountDetail()
 
@@ -137,6 +158,7 @@ describe('TicketDetailView', () => {
       type: 'reply',
       body: 'Fixed, please try again.',
       author: { type: 'agent', id: 2, name: 'Hina' },
+      attachments: [],
       created_at: '2026-12-23T09:00:00Z',
     })
     const wrapper = await mountDetail()
@@ -155,6 +177,7 @@ describe('TicketDetailView', () => {
       type: 'note',
       body: 'Called the customer.',
       author: { type: 'agent', id: 2, name: 'Hina' },
+      attachments: [],
       created_at: '2026-12-23T09:10:00Z',
     })
     const wrapper = await mountDetail()

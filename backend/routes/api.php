@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\BulkTicketController;
 use App\Http\Controllers\Api\V1\InvitationAcceptanceController;
+use App\Http\Controllers\Api\V1\MessageAttachmentController;
 use App\Http\Controllers\Api\V1\ProfileController;
 use App\Http\Controllers\Api\V1\TicketActivityController;
 use App\Http\Controllers\Api\V1\TicketAssignmentController;
@@ -71,6 +72,8 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
 
                     Route::get('tickets/{ticket:number}/messages', [TicketMessageController::class, 'index'])->name('tickets.messages.index');
                     Route::post('tickets/{ticket:number}/messages', [TicketMessageController::class, 'store'])->name('tickets.messages.store');
+                    Route::get('tickets/{ticket:number}/attachments/{attachment}', MessageAttachmentController::class)
+                        ->name('tickets.attachments.show');
                 });
 
                 Route::get('invitations', [WorkspaceInvitationController::class, 'index'])->name('invitations.index');

@@ -1,5 +1,12 @@
 import { http } from '@/lib/http'
-import type { MessageType, Paginated, Ticket, TicketMessage, TicketStatus } from '@/types/api'
+import type {
+  MessageAttachment,
+  MessageType,
+  Paginated,
+  Ticket,
+  TicketMessage,
+  TicketStatus,
+} from '@/types/api'
 
 /** Query parameters the tickets API understands. Lists are sent comma separated. */
 export interface TicketQuery {
@@ -43,12 +50,43 @@ export const ticketService = {
     return data
   },
 
-  async postMessage(slug: string, number: number, payload: { type: MessageType; body: string }) {
-    const { data } = await http.post<TicketMessage>(
-      `/workspaces/${slug}/tickets/${number}/messages`,
-      payload,
-    )
+  async postMessage(
+    slug: string,
+    number: number,
+    payload: { type: MessageType; body: string; files?: File[] },
+  ) {
+    const url = `/workspaces/${slug}/tickets/${number}/messages`
+    const files = payload.files ?? []
+
+    if (files.length === 0) {
+      const { data } = await http.post<TicketMessage>(url, {
+        type: payload.type,
+        body: payload.body,
+      })
+      return data
+    }
+
+    const form = new FormData()
+    form.append('type', payload.type)
+    if (payload.body) form.append('body', payload.body)
+    files.forEach((file) => form.append('attachments[]', file))
+
+    const { data } = await http.post<TicketMessage>(url, form)
     return data
+  },
+
+  /** Attachments need the API token, so they are fetched as a blob rather than linked to. */
+  async downloadAttachment(slug: string, number: number, attachment: MessageAttachment) {
+    const { data } = await http.get<Blob>(
+      `/workspaces/${slug}/tickets/${number}/attachments/${attachment.id}`,
+      { responseType: 'blob' },
+    )
+    const url = URL.createObjectURL(data)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = attachment.name
+    link.click()
+    URL.revokeObjectURL(url)
   },
 
   async setStatus(slug: string, number: number, status: TicketStatus) {

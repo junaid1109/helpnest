@@ -137,7 +137,8 @@ All endpoints are prefixed with `/api/v1` and return JSON. Authenticated routes 
 | PUT | `/workspaces/{slug}/tickets/{number}/status` | Move to open, pending, on_hold, solved or closed; only allowed steps (see `next_statuses`) |
 | GET | `/workspaces/{slug}/tickets/{number}/activity` | History of the ticket: who changed what and when, with a readable summary |
 | GET | `/workspaces/{slug}/tickets/{number}/messages` | The conversation, oldest first; `type=reply` leaves out internal notes |
-| POST | `/workspaces/{slug}/tickets/{number}/messages` | Add a public `reply` or an internal `note` |
+| POST | `/workspaces/{slug}/tickets/{number}/messages` | Add a public `reply` or an internal `note`, with up to 5 `attachments[]` (10 MB each) |
+| GET | `/workspaces/{slug}/tickets/{number}/attachments/{id}` | Download an attachment (members only) |
 | GET | `/workspaces/{slug}/members` | List team members |
 | PATCH | `/workspaces/{slug}/members/{id}` | Change a member's role (owner, admin) |
 | DELETE | `/workspaces/{slug}/members/{id}` | Remove a member (owner, admin) |

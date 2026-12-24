@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable(['ticket_id', 'type', 'user_id', 'customer_id', 'body'])]
 class TicketMessage extends Model
@@ -27,6 +28,9 @@ class TicketMessage extends Model
 
         static::saved($refresh);
         static::deleted($refresh);
+
+        // Database rows cascade, but files on disk do not, so remove them one by one.
+        static::deleting(fn (TicketMessage $message) => $message->attachments()->get()->each->delete());
     }
 
     protected function casts(): array
@@ -42,6 +46,14 @@ class TicketMessage extends Model
     public function ticket(): BelongsTo
     {
         return $this->belongsTo(Ticket::class);
+    }
+
+    /**
+     * @return HasMany<MessageAttachment, $this>
+     */
+    public function attachments(): HasMany
+    {
+        return $this->hasMany(MessageAttachment::class);
     }
 
     /**
