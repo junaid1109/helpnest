@@ -12,6 +12,16 @@ export interface TicketQuery {
   per_page?: number
 }
 
+export type BulkAction =
+  | { action: 'assign'; assignee_id: number | 'me' | null }
+  | { action: 'status'; status: TicketStatus }
+  | { action: 'close' }
+
+export interface BulkResult {
+  updated: number[]
+  skipped: { number: number; reason: string }[]
+}
+
 export const ticketService = {
   async list(slug: string, query: TicketQuery = {}) {
     const params = Object.fromEntries(
@@ -52,6 +62,15 @@ export const ticketService = {
   async assign(slug: string, number: number, assigneeId: number | 'me' | null) {
     const { data } = await http.put<Ticket>(`/workspaces/${slug}/tickets/${number}/assignee`, {
       assignee_id: assigneeId,
+    })
+    return data
+  },
+
+  /** Run one action over several tickets; tickets that cannot take it come back as skipped. */
+  async bulk(slug: string, numbers: number[], action: BulkAction) {
+    const { data } = await http.post<BulkResult>(`/workspaces/${slug}/tickets/bulk`, {
+      numbers,
+      ...action,
     })
     return data
   },

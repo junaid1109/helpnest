@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 
+import BulkActionBar from '@/components/tickets/BulkActionBar.vue'
 import TicketBadge from '@/components/tickets/TicketBadge.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import PageHeader from '@/components/ui/PageHeader.vue'
@@ -16,7 +17,7 @@ import {
   stateFromRoute,
   statusLabels,
 } from '@/lib/ticketViews'
-import { ticketService } from '@/services/tickets'
+import { type BulkResult, ticketService } from '@/services/tickets'
 import type { Paginated, Ticket } from '@/types/api'
 
 const route = useRoute()
@@ -28,6 +29,8 @@ const result = ref<Paginated<Ticket> | null>(null)
 const loading = ref(false)
 const error = ref('')
 const search = ref(state.value.q)
+const selected = ref<number[]>([])
+const notice = ref('')
 
 let latest = 0
 
@@ -39,7 +42,12 @@ async function load() {
   try {
     const page = await ticketService.list(slug.value, apiQuery(state.value))
     // Ignore answers to filters the user has already moved away from.
-    if (request === latest) result.value = page
+    if (request === latest) {
+      result.value = page
+      // Keep only selections that are still on screen.
+      const visible = new Set(page.data.map((ticket) => ticket.number))
+      selected.value = selected.value.filter((number) => visible.has(number))
+    }
   } catch (e) {
     if (request === latest) error.value = errorMessage(e)
   } finally {
@@ -48,8 +56,32 @@ async function load() {
 }
 
 function update(changes: Partial<InboxState>) {
+  notice.value = ''
   const next = { ...state.value, page: 1, ...changes }
   router.push({ query: routeQuery(next) })
+}
+
+const pageNumbers = computed(() => (result.value?.data ?? []).map((ticket) => ticket.number))
+const allSelected = computed(
+  () => pageNumbers.value.length > 0 && pageNumbers.value.every((n) => selected.value.includes(n)),
+)
+
+function toggleAll() {
+  selected.value = allSelected.value ? [] : [...pageNumbers.value]
+}
+
+function bulkDone(outcome: BulkResult) {
+  const parts = [`${outcome.updated.length} updated`]
+  if (outcome.skipped.length) {
+    parts.push(
+      `${outcome.skipped.length} skipped (${outcome.skipped
+        .map((item) => `#${item.number}: ${item.reason}`)
+        .join(' ')})`,
+    )
+  }
+  notice.value = parts.join(', ')
+  selected.value = []
+  void load()
 }
 
 function submitSearch() {
@@ -141,11 +173,36 @@ function since(date: string) {
     </div>
 
     <p v-if="error" class="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{{ error }}</p>
+    <p
+      v-if="notice"
+      class="rounded-lg bg-slate-100 px-3 py-2 text-sm text-slate-700"
+      data-test="notice"
+    >
+      {{ notice }}
+    </p>
+
+    <BulkActionBar
+      v-if="selected.length"
+      :workspace="slug"
+      :numbers="selected"
+      @done="bulkDone"
+      @clear="selected = []"
+    />
 
     <div class="overflow-hidden rounded-xl border border-slate-200 bg-white">
       <table class="w-full text-left text-sm">
         <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
           <tr>
+            <th class="w-10 px-4 py-3">
+              <input
+                type="checkbox"
+                :checked="allSelected"
+                :disabled="pageNumbers.length === 0"
+                aria-label="Select all tickets on this page"
+                data-test="select-all"
+                @change="toggleAll"
+              />
+            </th>
             <th class="px-4 py-3 font-medium">Ticket</th>
             <th class="px-4 py-3 font-medium">Customer</th>
             <th class="px-4 py-3 font-medium">Status</th>
@@ -156,6 +213,15 @@ function since(date: string) {
         </thead>
         <tbody class="divide-y divide-slate-100" :class="{ 'opacity-60': loading }">
           <tr v-for="ticket in result?.data ?? []" :key="ticket.id" data-test="ticket-row">
+            <td class="px-4 py-3">
+              <input
+                v-model="selected"
+                type="checkbox"
+                :value="ticket.number"
+                :aria-label="`Select ticket ${ticket.reference}`"
+                data-test="select-ticket"
+              />
+            </td>
             <td class="px-4 py-3">
               <span class="mr-2 text-slate-400">{{ ticket.reference }}</span>
               <RouterLink
@@ -172,7 +238,7 @@ function since(date: string) {
             <td class="px-4 py-3 text-slate-500">{{ since(ticket.updated_at) }}</td>
           </tr>
           <tr v-if="!loading && result && result.data.length === 0">
-            <td colspan="6" class="px-4 py-12 text-center text-slate-500" data-test="empty">
+            <td colspan="7" class="px-4 py-12 text-center text-slate-500" data-test="empty">
               No tickets match this view.
             </td>
           </tr>

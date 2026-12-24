@@ -129,6 +129,7 @@ All endpoints are prefixed with `/api/v1` and return JSON. Authenticated routes 
 | POST | `/workspaces/{slug}/transfer-ownership` | Hand ownership to a member; needs your password (owner) |
 | GET | `/workspaces/{slug}/tickets` | Tickets, paginated; filter by `status` (or `active`), `priority`, `assignee` (id, `me`, `none`), `customer`, `q`; `sort` by urgency, newest, oldest or updated |
 | POST | `/workspaces/{slug}/tickets` | Open a ticket for `customer_id` or a `customer` email (found or created) |
+| POST | `/workspaces/{slug}/tickets/bulk` | Run `assign`, `status` or `close` on up to 100 ticket `numbers`; returns updated and skipped (with reasons) |
 | GET | `/workspaces/{slug}/tickets/{number}` | One ticket, by its number in the workspace |
 | PATCH | `/workspaces/{slug}/tickets/{number}` | Edit subject, priority, channel or customer |
 | DELETE | `/workspaces/{slug}/tickets/{number}` | Soft delete a ticket (owner, admin) |

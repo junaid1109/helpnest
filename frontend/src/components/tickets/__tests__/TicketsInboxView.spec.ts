@@ -8,7 +8,10 @@ import type { Paginated, Ticket } from '@/types/api'
 import TicketsInboxView from '@/views/tickets/TicketsInboxView.vue'
 
 vi.mock('@/services/tickets', () => ({
-  ticketService: { list: vi.fn<typeof ticketService.list>() },
+  ticketService: {
+    list: vi.fn<typeof ticketService.list>(),
+    bulk: vi.fn<typeof ticketService.bulk>(),
+  },
 }))
 
 function ticket(overrides: Partial<Ticket> = {}): Ticket {
@@ -139,5 +142,34 @@ describe('TicketsInboxView', () => {
     const { wrapper } = await mountAt('/w/acme/tickets')
 
     expect(wrapper.get('[data-test="empty"]').text()).toBe('No tickets match this view.')
+  })
+
+  it('selects tickets and runs a bulk action, then reports skipped ones', async () => {
+    vi.mocked(ticketService.list).mockResolvedValue(
+      page([ticket(), ticket({ id: 2, number: 2, reference: '#2', status: 'closed' })]),
+    )
+    vi.mocked(ticketService.bulk).mockResolvedValue({
+      updated: [1],
+      skipped: [{ number: 2, reason: 'Closed tickets cannot change status.' }],
+    })
+    const { wrapper } = await mountAt('/w/acme/tickets?view=all')
+
+    expect(wrapper.find('[data-test="bulk-bar"]').exists()).toBe(false)
+
+    await wrapper.get('[data-test="select-all"]').setValue(true)
+    expect(wrapper.get('[data-test="bulk-count"]').text()).toBe('2 selected')
+
+    await wrapper.get('[data-test="bulk-status"]').setValue('pending')
+    await flushPromises()
+
+    expect(ticketService.bulk).toHaveBeenCalledWith('acme', [1, 2], {
+      action: 'status',
+      status: 'pending',
+    })
+    expect(wrapper.get('[data-test="notice"]').text()).toBe(
+      '1 updated, 1 skipped (#2: Closed tickets cannot change status.)',
+    )
+    expect(wrapper.find('[data-test="bulk-bar"]').exists()).toBe(false)
+    expect(ticketService.list).toHaveBeenCalledTimes(2)
   })
 })

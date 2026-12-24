@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\BulkTicketController;
 use App\Http\Controllers\Api\V1\InvitationAcceptanceController;
 use App\Http\Controllers\Api\V1\ProfileController;
 use App\Http\Controllers\Api\V1\TicketActivityController;
@@ -56,6 +57,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
 
                 Route::get('tickets', [TicketController::class, 'index'])->name('tickets.index');
                 Route::post('tickets', [TicketController::class, 'store'])->name('tickets.store');
+                Route::post('tickets/bulk', BulkTicketController::class)->name('tickets.bulk');
 
                 // Tickets are addressed by their number inside the workspace, e.g. /workspaces/acme/tickets/42.
                 Route::scopeBindings()->group(function () {
