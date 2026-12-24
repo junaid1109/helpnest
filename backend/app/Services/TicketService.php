@@ -11,14 +11,15 @@ use App\Models\Ticket;
 use App\Models\User;
 use App\Models\Workspace;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class TicketService
 {
-    public function __construct(private readonly TicketActivityLogger $activity) {}
+    public function __construct(
+        private readonly TicketActivityLogger $activity,
+        private readonly TicketSearch $search,
+    ) {}
 
     /**
      * @param  array{subject: string, priority?: string, channel?: string, assignee_id?: int|null, customer_id?: int, customer?: array{email: string, name?: string|null}}  $data
@@ -140,7 +141,7 @@ class TicketService
         }
 
         if (filled($filters['q'] ?? null)) {
-            $this->search($query, trim($filters['q']));
+            $this->search->apply($query, $filters['q']);
         }
 
         match ($filters['sort'] ?? 'urgency') {
@@ -151,24 +152,5 @@ class TicketService
         };
 
         return $query->paginate($filters['per_page'] ?? 25)->withQueryString();
-    }
-
-    /**
-     * Quick filter on subject or ticket number ("42" or "#42"). Full text search comes later.
-     *
-     * @param  Builder<Ticket>|HasMany<Ticket, Workspace>  $query
-     */
-    private function search($query, string $term): void
-    {
-        $number = ltrim($term, '#');
-        $like = '%'.mb_strtolower($term).'%';
-
-        $query->where(function (Builder $query) use ($number, $like) {
-            $query->whereRaw('lower(subject) like ?', [$like]);
-
-            if (ctype_digit($number)) {
-                $query->orWhere('number', (int) $number);
-            }
-        });
     }
 }

@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\TicketChannel;
 use App\Enums\TicketPriority;
 use App\Enums\TicketStatus;
+use App\Support\TicketSearchText;
 use Database\Factories\TicketFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -47,6 +48,12 @@ class Ticket extends Model
     {
         static::creating(function (Ticket $ticket) {
             $ticket->number ??= static::nextNumberFor($ticket->workspace_id);
+        });
+
+        static::saved(function (Ticket $ticket) {
+            if ($ticket->wasRecentlyCreated || $ticket->wasChanged(['subject', 'customer_id'])) {
+                TicketSearchText::refresh($ticket->id);
+            }
         });
 
         static::saving(function (Ticket $ticket) {

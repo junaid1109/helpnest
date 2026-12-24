@@ -135,7 +135,7 @@ function since(date: string) {
           id="ticket-search"
           v-model="search"
           type="search"
-          placeholder="Search by subject or #number"
+          placeholder="Search subjects, messages, customers or #number"
           class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
           data-test="search"
         />

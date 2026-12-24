@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\MessageType;
+use App\Support\TicketSearchText;
 use Database\Factories\TicketMessageFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -19,6 +20,14 @@ class TicketMessage extends Model
     protected $attributes = [
         'type' => 'reply',
     ];
+
+    protected static function booted(): void
+    {
+        $refresh = fn (TicketMessage $message) => TicketSearchText::refresh($message->ticket_id);
+
+        static::saved($refresh);
+        static::deleted($refresh);
+    }
 
     protected function casts(): array
     {

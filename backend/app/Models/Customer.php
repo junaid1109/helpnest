@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\TicketSearchText;
 use Database\Factories\CustomerFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -20,6 +21,16 @@ class Customer extends Model
 {
     /** @use HasFactory<CustomerFactory> */
     use HasFactory;
+
+    protected static function booted(): void
+    {
+        // Tickets are found by their customer's name and email too.
+        static::saved(function (Customer $customer) {
+            if (! $customer->wasRecentlyCreated && $customer->wasChanged(['name', 'email'])) {
+                $customer->tickets()->pluck('id')->each(fn (int $id) => TicketSearchText::refresh($id));
+            }
+        });
+    }
 
     protected function casts(): array
     {

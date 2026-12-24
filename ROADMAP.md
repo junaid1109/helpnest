@@ -34,7 +34,7 @@ tick the box in the same commit that ships the item.
 - [x] 24. Ticket detail page with conversation thread and reply composer
 - [x] 25. Internal note composer with visual distinction from public replies
 - [x] 26. Bulk actions on tickets (assign, change status, close)
-- [ ] 27. Full text search across ticket subjects and messages
+- [x] 27. Full text search across ticket subjects and messages
 - [ ] 28. File attachments on messages (local disk, size and type validation)
 
 ## Milestone 3: Productivity
