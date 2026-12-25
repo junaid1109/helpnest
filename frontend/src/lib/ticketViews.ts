@@ -39,6 +39,7 @@ export interface InboxState {
   view: SavedViewId
   status: TicketStatus | ''
   priority: TicketPriority | ''
+  tag: string
   q: string
   page: number
 }
@@ -65,6 +66,7 @@ export function stateFromRoute(query: LocationQuery): InboxState {
       TicketStatus | '',
     priority: oneOf(first(query.priority), [...Object.keys(priorityLabels), ''] as const, '') as
       TicketPriority | '',
+    tag: first(query.tag).trim().toLowerCase().slice(0, 40),
     q: first(query.q).trim(),
     page: Number.isFinite(page) && page > 0 ? page : 1,
   }
@@ -77,6 +79,7 @@ export function routeQuery(state: InboxState): Record<string, string> {
   if (state.view !== 'mine') query.view = state.view
   if (state.status) query.status = state.status
   if (state.priority) query.priority = state.priority
+  if (state.tag) query.tag = state.tag
   if (state.q) query.q = state.q
   if (state.page > 1) query.page = String(state.page)
 
@@ -91,6 +94,7 @@ export function apiQuery(state: InboxState): TicketQuery {
     ...view.query,
     ...(state.status ? { status: state.status } : {}),
     ...(state.priority ? { priority: state.priority } : {}),
+    ...(state.tag ? { tag: state.tag } : {}),
     ...(state.q ? { q: state.q } : {}),
     sort: 'urgency',
     page: state.page,

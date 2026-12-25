@@ -3,9 +3,14 @@ import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 
+import { tagService } from '@/services/tags'
 import { ticketService } from '@/services/tickets'
 import type { Paginated, Ticket } from '@/types/api'
 import TicketsInboxView from '@/views/tickets/TicketsInboxView.vue'
+
+vi.mock('@/services/tags', () => ({
+  tagService: { list: vi.fn<typeof tagService.list>() },
+}))
 
 vi.mock('@/services/tickets', () => ({
   ticketService: {
@@ -68,7 +73,13 @@ async function mountAt(path: string) {
   return { wrapper, router }
 }
 
-beforeEach(() => setActivePinia(createPinia()))
+beforeEach(() => {
+  setActivePinia(createPinia())
+  vi.mocked(tagService.list).mockResolvedValue([
+    { id: 1, name: 'vip', color: 'purple' },
+    { id: 2, name: 'billing', color: 'amber' },
+  ])
+})
 afterEach(() => vi.clearAllMocks())
 
 describe('TicketsInboxView', () => {
@@ -173,5 +184,22 @@ describe('TicketsInboxView', () => {
     )
     expect(wrapper.find('[data-test="bulk-bar"]').exists()).toBe(false)
     expect(ticketService.list).toHaveBeenCalledTimes(2)
+  })
+
+  it('filters by tag from the list of workspace tags', async () => {
+    vi.mocked(ticketService.list).mockResolvedValue(page([]))
+    const { wrapper, router } = await mountAt('/w/acme/tickets?view=all')
+
+    const options = wrapper.findAll('[data-test="tag-filter"] option').map((o) => o.text())
+    expect(options).toEqual(['Any tag', 'vip', 'billing'])
+
+    await wrapper.get('[data-test="tag-filter"]').setValue('billing')
+    await flushPromises()
+
+    expect(router.currentRoute.value.query).toEqual({ view: 'all', tag: 'billing' })
+    expect(ticketService.list).toHaveBeenLastCalledWith(
+      'acme',
+      expect.objectContaining({ tag: 'billing', page: 1 }),
+    )
   })
 })

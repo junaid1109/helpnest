@@ -13,6 +13,7 @@ export interface TicketQuery {
   status?: string
   priority?: string
   assignee?: string
+  tag?: string
   q?: string
   sort?: 'urgency' | 'newest' | 'oldest' | 'updated'
   page?: number

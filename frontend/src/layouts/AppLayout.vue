@@ -14,6 +14,7 @@ const slug = computed(() => route.params.workspace as string)
 const navigation = computed(() => [
   { label: 'Dashboard', to: { name: 'dashboard', params: { workspace: slug.value } } },
   { label: 'Tickets', to: { name: 'tickets', params: { workspace: slug.value } } },
+  { label: 'Tags', to: { name: 'tags', params: { workspace: slug.value } } },
   { label: 'Team', to: { name: 'members', params: { workspace: slug.value } } },
   { label: 'Settings', to: { name: 'settings', params: { workspace: slug.value } } },
 ])

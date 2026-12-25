@@ -18,8 +18,9 @@ import {
   stateFromRoute,
   statusLabels,
 } from '@/lib/ticketViews'
+import { tagService } from '@/services/tags'
 import { type BulkResult, ticketService } from '@/services/tickets'
-import type { Paginated, Ticket } from '@/types/api'
+import type { Paginated, Tag, Ticket } from '@/types/api'
 
 const route = useRoute()
 const router = useRouter()
@@ -31,6 +32,12 @@ const loading = ref(false)
 const error = ref('')
 const search = ref(state.value.q)
 const selected = ref<number[]>([])
+const tags = ref<Tag[]>([])
+
+async function loadTags() {
+  // The filter still works by URL if tags cannot be listed, so a failure here stays quiet.
+  tags.value = await tagService.list(slug.value).catch(() => [])
+}
 const notice = ref('')
 
 let latest = 0
@@ -90,6 +97,7 @@ function submitSearch() {
 }
 
 watch(() => [slug.value, route.query], load, { immediate: true, deep: true })
+watch(slug, loadTags, { immediate: true })
 watch(
   () => state.value.q,
   (q) => (search.value = q),
@@ -154,6 +162,20 @@ function since(date: string) {
         <option value="">Any status</option>
         <option v-for="(label, value) in statusLabels" :key="value" :value="value">
           {{ label }}
+        </option>
+      </select>
+      <label class="sr-only" for="tag-filter">Tag</label>
+      <select
+        id="tag-filter"
+        :value="state.tag"
+        class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+        data-test="tag-filter"
+        @change="update({ tag: ($event.target as HTMLSelectElement).value })"
+      >
+        <option value="">Any tag</option>
+        <option v-for="tag in tags" :key="tag.id" :value="tag.name">{{ tag.name }}</option>
+        <option v-if="state.tag && !tags.some((tag) => tag.name === state.tag)" :value="state.tag">
+          {{ state.tag }}
         </option>
       </select>
       <label class="sr-only" for="priority-filter">Priority</label>

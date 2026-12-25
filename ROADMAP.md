@@ -40,7 +40,7 @@ tick the box in the same commit that ships the item.
 ## Milestone 3: Productivity
 
 - [x] 29. Tags: CRUD API and tagging tickets
-- [ ] 30. Tag management UI and tag filter in inbox
+- [x] 30. Tag management UI and tag filter in inbox
 - [ ] 31. Canned replies (macros) CRUD API with placeholders like `{{customer.name}}`
 - [ ] 32. Insert canned reply in the reply composer
 - [ ] 33. Ticket priorities with colour badges and sorting

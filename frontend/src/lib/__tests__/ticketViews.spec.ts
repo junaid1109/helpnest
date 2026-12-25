@@ -6,7 +6,7 @@ describe('ticket inbox views', () => {
   it('opens on "My open" by default', () => {
     const state = stateFromRoute({})
 
-    expect(state).toEqual({ view: 'mine', status: '', priority: '', q: '', page: 1 })
+    expect(state).toEqual({ view: 'mine', status: '', priority: '', tag: '', q: '', page: 1 })
     expect(apiQuery(state)).toMatchObject({ status: 'active', assignee: 'me', page: 1 })
   })
 
@@ -15,6 +15,7 @@ describe('ticket inbox views', () => {
       view: 'unassigned',
       status: 'pending',
       priority: 'mega',
+      tag: ' VIP ',
       q: '  refund ',
       page: '-3',
     })
@@ -23,6 +24,7 @@ describe('ticket inbox views', () => {
       view: 'unassigned',
       status: 'pending',
       priority: '',
+      tag: 'vip',
       q: 'refund',
       page: 1,
     })
@@ -37,6 +39,7 @@ describe('ticket inbox views', () => {
       view: 'unassigned',
       status: 'solved',
       priority: 'high',
+      tag: 'vip',
       q: '',
       page: 2,
     })
@@ -45,6 +48,7 @@ describe('ticket inbox views', () => {
       status: 'solved',
       assignee: 'none',
       priority: 'high',
+      tag: 'vip',
       sort: 'urgency',
       page: 2,
       per_page: 25,
@@ -52,17 +56,22 @@ describe('ticket inbox views', () => {
   })
 
   it('shows every ticket in the "All" view', () => {
-    const query = apiQuery({ view: 'all', status: '', priority: '', q: '', page: 1 })
+    const query = apiQuery({ view: 'all', status: '', priority: '', tag: '', q: '', page: 1 })
 
     expect(query.status).toBeUndefined()
     expect(query.assignee).toBeUndefined()
   })
 
   it('keeps the URL short by leaving out defaults', () => {
-    expect(routeQuery({ view: 'mine', status: '', priority: '', q: '', page: 1 })).toEqual({})
-    expect(routeQuery({ view: 'all', status: 'open', priority: '', q: '#42', page: 3 })).toEqual({
+    expect(routeQuery({ view: 'mine', status: '', priority: '', tag: '', q: '', page: 1 })).toEqual(
+      {},
+    )
+    expect(
+      routeQuery({ view: 'all', status: 'open', priority: '', tag: 'vip', q: '#42', page: 3 }),
+    ).toEqual({
       view: 'all',
       status: 'open',
+      tag: 'vip',
       q: '#42',
       page: '3',
     })
