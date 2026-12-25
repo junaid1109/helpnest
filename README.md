@@ -127,7 +127,11 @@ All endpoints are prefixed with `/api/v1` and return JSON. Authenticated routes 
 | PATCH | `/workspaces/{slug}` | Update name, time zone, settings (owner, admin) |
 | DELETE | `/workspaces/{slug}` | Delete workspace (owner) |
 | POST | `/workspaces/{slug}/transfer-ownership` | Hand ownership to a member; needs your password (owner) |
-| GET | `/workspaces/{slug}/tickets` | Tickets, paginated; filter by `status` (or `active`), `priority`, `assignee` (id, `me`, `none`), `customer`, `q` (words in the subject, messages, notes or customer, or `#number`); `sort` by urgency, newest, oldest or updated |
+| GET | `/workspaces/{slug}/tags` | Tags with how many tickets use each |
+| POST | `/workspaces/{slug}/tags` | Create a tag (`name`, `color`) |
+| PATCH | `/workspaces/{slug}/tags/{id}` | Rename or recolour a tag (owner, admin) |
+| DELETE | `/workspaces/{slug}/tags/{id}` | Delete a tag from every ticket (owner, admin) |
+| GET | `/workspaces/{slug}/tickets` | Tickets, paginated; filter by `status` (or `active`), `priority`, `assignee` (id, `me`, `none`), `customer`, `tag`, `q` (words in the subject, messages, notes or customer, or `#number`); `sort` by urgency, newest, oldest or updated |
 | POST | `/workspaces/{slug}/tickets` | Open a ticket for `customer_id` or a `customer` email (found or created) |
 | POST | `/workspaces/{slug}/tickets/bulk` | Run `assign`, `status` or `close` on up to 100 ticket `numbers`; returns updated and skipped (with reasons) |
 | GET | `/workspaces/{slug}/tickets/{number}` | One ticket, by its number in the workspace |
@@ -135,6 +139,7 @@ All endpoints are prefixed with `/api/v1` and return JSON. Authenticated routes 
 | DELETE | `/workspaces/{slug}/tickets/{number}` | Soft delete a ticket (owner, admin) |
 | PUT | `/workspaces/{slug}/tickets/{number}/assignee` | Assign to a member (`assignee_id`, `"me"`, or `null` to unassign) |
 | PUT | `/workspaces/{slug}/tickets/{number}/status` | Move to open, pending, on_hold, solved or closed; only allowed steps (see `next_statuses`) |
+| PUT | `/workspaces/{slug}/tickets/{number}/tags` | Set the ticket's `tags` by name; new names become tags |
 | GET | `/workspaces/{slug}/tickets/{number}/activity` | History of the ticket: who changed what and when, with a readable summary |
 | GET | `/workspaces/{slug}/tickets/{number}/messages` | The conversation, oldest first; `type=reply` leaves out internal notes |
 | POST | `/workspaces/{slug}/tickets/{number}/messages` | Add a public `reply` or an internal `note`, with up to 5 `attachments[]` (10 MB each) |

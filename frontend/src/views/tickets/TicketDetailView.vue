@@ -4,6 +4,7 @@ import { RouterLink, useRoute } from 'vue-router'
 
 import ConversationThread from '@/components/tickets/ConversationThread.vue'
 import MessageComposer from '@/components/tickets/MessageComposer.vue'
+import TagList from '@/components/tickets/TagList.vue'
 import TicketBadge from '@/components/tickets/TicketBadge.vue'
 import { useCurrentWorkspace } from '@/composables/useCurrentWorkspace'
 import { errorMessage } from '@/lib/http'
@@ -104,6 +105,7 @@ function onSent(message: TicketMessage) {
       <div class="mt-2 flex gap-2">
         <TicketBadge kind="status" :value="ticket.status" />
         <TicketBadge kind="priority" :value="ticket.priority" />
+        <TagList :tags="ticket.tags ?? []" />
       </div>
     </header>
 

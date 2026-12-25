@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import BulkActionBar from '@/components/tickets/BulkActionBar.vue'
+import TagList from '@/components/tickets/TagList.vue'
 import TicketBadge from '@/components/tickets/TicketBadge.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import PageHeader from '@/components/ui/PageHeader.vue'
@@ -230,6 +231,7 @@ function since(date: string) {
               >
                 {{ ticket.subject }}
               </RouterLink>
+              <TagList :tags="ticket.tags ?? []" class="mt-1" />
             </td>
             <td class="px-4 py-3 text-slate-600">{{ ticket.customer?.name ?? 'Unknown' }}</td>
             <td class="px-4 py-3"><TicketBadge kind="status" :value="ticket.status" /></td>

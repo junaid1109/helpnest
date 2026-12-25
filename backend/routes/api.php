@@ -5,11 +5,13 @@ use App\Http\Controllers\Api\V1\BulkTicketController;
 use App\Http\Controllers\Api\V1\InvitationAcceptanceController;
 use App\Http\Controllers\Api\V1\MessageAttachmentController;
 use App\Http\Controllers\Api\V1\ProfileController;
+use App\Http\Controllers\Api\V1\TagController;
 use App\Http\Controllers\Api\V1\TicketActivityController;
 use App\Http\Controllers\Api\V1\TicketAssignmentController;
 use App\Http\Controllers\Api\V1\TicketController;
 use App\Http\Controllers\Api\V1\TicketMessageController;
 use App\Http\Controllers\Api\V1\TicketStatusController;
+use App\Http\Controllers\Api\V1\TicketTagController;
 use App\Http\Controllers\Api\V1\WorkspaceController;
 use App\Http\Controllers\Api\V1\WorkspaceInvitationController;
 use App\Http\Controllers\Api\V1\WorkspaceMemberController;
@@ -56,6 +58,13 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
                 Route::patch('members/{member}', [WorkspaceMemberController::class, 'update'])->name('members.update');
                 Route::delete('members/{member}', [WorkspaceMemberController::class, 'destroy'])->name('members.destroy');
 
+                Route::get('tags', [TagController::class, 'index'])->name('tags.index');
+                Route::post('tags', [TagController::class, 'store'])->name('tags.store');
+                Route::scopeBindings()->group(function () {
+                    Route::patch('tags/{tag}', [TagController::class, 'update'])->name('tags.update');
+                    Route::delete('tags/{tag}', [TagController::class, 'destroy'])->name('tags.destroy');
+                });
+
                 Route::get('tickets', [TicketController::class, 'index'])->name('tickets.index');
                 Route::post('tickets', [TicketController::class, 'store'])->name('tickets.store');
                 Route::post('tickets/bulk', BulkTicketController::class)->name('tickets.bulk');
@@ -68,6 +77,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
 
                     Route::put('tickets/{ticket:number}/assignee', TicketAssignmentController::class)->name('tickets.assign');
                     Route::put('tickets/{ticket:number}/status', TicketStatusController::class)->name('tickets.status');
+                    Route::put('tickets/{ticket:number}/tags', TicketTagController::class)->name('tickets.tags');
                     Route::get('tickets/{ticket:number}/activity', TicketActivityController::class)->name('tickets.activity');
 
                     Route::get('tickets/{ticket:number}/messages', [TicketMessageController::class, 'index'])->name('tickets.messages.index');

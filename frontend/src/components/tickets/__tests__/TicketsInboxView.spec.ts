@@ -25,6 +25,7 @@ function ticket(overrides: Partial<Ticket> = {}): Ticket {
     priority: 'urgent',
     channel: 'email',
     customer: { id: 3, name: 'Usman Tariq', email: 'usman@northwind.test', company: null },
+    tags: [{ id: 1, name: 'vip', color: 'purple' }],
     assignee: null,
     first_responded_at: null,
     solved_at: null,
@@ -87,6 +88,7 @@ describe('TicketsInboxView', () => {
     expect(row).toContain('Urgent')
     expect(row).toContain('Unassigned')
     expect(wrapper.get('[data-test="ticket-row"] a').attributes('href')).toBe('/w/acme/tickets/1')
+    expect(wrapper.get('[data-test="tag"]').text()).toBe('vip')
   })
 
   it('switches saved view through the URL', async () => {

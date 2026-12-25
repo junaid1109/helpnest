@@ -7,6 +7,7 @@ use App\Enums\TicketEvent;
 use App\Enums\TicketPriority;
 use App\Enums\TicketStatus;
 use App\Models\Customer;
+use App\Models\Tag;
 use App\Models\Ticket;
 use App\Models\User;
 use App\Models\Workspace;
@@ -78,6 +79,35 @@ class TicketService
     }
 
     /**
+     * Give the ticket exactly these tags, creating any the workspace does not have yet.
+     *
+     * @param  list<string>  $names  Already normalised.
+     */
+    public function syncTags(Ticket $ticket, array $names, ?User $actor = null): Ticket
+    {
+        return DB::transaction(function () use ($ticket, $names, $actor) {
+            $before = $ticket->tags()->orderBy('name')->pluck('name')->all();
+
+            $ids = collect($names)
+                ->map(fn (string $name) => Tag::firstOrCreate(['workspace_id' => $ticket->workspace_id, 'name' => $name])->id)
+                ->all();
+
+            $ticket->tags()->sync($ids);
+
+            $after = $ticket->tags()->orderBy('name')->pluck('name')->all();
+
+            if ($before !== $after) {
+                $ticket->touch();
+                $this->activity->record($ticket, TicketEvent::Updated, $actor, [
+                    'tags' => ['from' => $before, 'to' => $after],
+                ]);
+            }
+
+            return $ticket->unsetRelation('tags');
+        });
+    }
+
+    /**
      * Hand the ticket to a member of its workspace, or pass null to unassign it.
      */
     public function assign(Ticket $ticket, ?User $assignee, ?User $actor = null): Ticket
@@ -112,7 +142,7 @@ class TicketService
      */
     public function list(Workspace $workspace, User $viewer, array $filters): LengthAwarePaginator
     {
-        $query = $workspace->tickets()->with(['customer', 'assignee']);
+        $query = $workspace->tickets()->with(['customer', 'assignee', 'tags']);
 
         if (! empty($filters['status'])) {
             $statuses = collect($filters['status'])
@@ -138,6 +168,10 @@ class TicketService
 
         if (isset($filters['customer'])) {
             $query->where('customer_id', $filters['customer']);
+        }
+
+        if (filled($filters['tag'] ?? null)) {
+            $query->whereHas('tags', fn ($tags) => $tags->where('name', Tag::normalize($filters['tag'])));
         }
 
         if (filled($filters['q'] ?? null)) {

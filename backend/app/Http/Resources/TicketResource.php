@@ -26,6 +26,7 @@ class TicketResource extends JsonResource
             'priority' => $this->priority->value,
             'channel' => $this->channel->value,
             'customer' => CustomerResource::make($this->whenLoaded('customer')),
+            'tags' => TagResource::collection($this->whenLoaded('tags')),
             'assignee' => $this->whenLoaded('assignee', fn () => $this->assignee ? [
                 'id' => $this->assignee->id,
                 'name' => $this->assignee->name,

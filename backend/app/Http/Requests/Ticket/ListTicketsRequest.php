@@ -42,6 +42,7 @@ class ListTicketsRequest extends FormRequest
             // A member id, "me" for your own tickets or "none" for unassigned ones.
             'assignee' => ['sometimes', 'string', 'regex:/^(me|none|\d+)$/'],
             'customer' => ['sometimes', 'integer'],
+            'tag' => ['sometimes', 'string', 'max:40'],
             'q' => ['sometimes', 'nullable', 'string', 'max:120'],
             'sort' => ['sometimes', Rule::in(self::SORTS)],
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],

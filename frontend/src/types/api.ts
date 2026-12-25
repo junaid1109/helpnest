@@ -63,6 +63,13 @@ export interface Customer {
   company: string | null
 }
 
+export interface Tag {
+  id: number
+  name: string
+  color: string
+  tickets_count?: number
+}
+
 export interface Ticket {
   id: number
   number: number
@@ -73,6 +80,7 @@ export interface Ticket {
   priority: TicketPriority
   channel: TicketChannel
   customer?: Customer | null
+  tags?: Tag[]
   assignee?: { id: number; name: string } | null
   created_by?: { id: number; name: string } | null
   first_responded_at: string | null

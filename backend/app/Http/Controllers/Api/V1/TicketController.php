@@ -38,14 +38,14 @@ class TicketController extends Controller
     {
         Gate::authorize('view', $ticket);
 
-        return TicketResource::make($ticket->load(['customer', 'assignee', 'creator']));
+        return TicketResource::make($ticket->load(['customer', 'assignee', 'creator', 'tags']));
     }
 
     public function update(UpdateTicketRequest $request, Workspace $workspace, Ticket $ticket): TicketResource
     {
         $ticket = $this->tickets->update($ticket, $request->validated(), $request->user());
 
-        return TicketResource::make($ticket->load(['customer', 'assignee', 'creator']));
+        return TicketResource::make($ticket->load(['customer', 'assignee', 'creator', 'tags']));
     }
 
     public function destroy(Workspace $workspace, Ticket $ticket): HttpResponse

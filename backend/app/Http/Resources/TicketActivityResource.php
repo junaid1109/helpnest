@@ -67,6 +67,7 @@ class TicketActivityResource extends JsonResource
             ),
             'subject' => 'the subject',
             'customer' => 'the customer to '.($change['to'] ?? 'nobody'),
+            'tags' => $change['to'] === [] ? 'the tags to none' : 'the tags to '.implode(', ', $change['to']),
             default => "the {$field}",
         })->values();
 
