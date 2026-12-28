@@ -119,3 +119,13 @@ export interface TicketMessage {
   attachments: MessageAttachment[]
   created_at: string
 }
+
+export interface CannedReply {
+  id: number
+  title: string
+  shortcut: string | null
+  body: string
+  times_used: number
+  created_by?: { id: number; name: string } | null
+  updated_at: string
+}

@@ -3,14 +3,41 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import MessageComposer from '@/components/tickets/MessageComposer.vue'
+import { cannedReplyService } from '@/services/cannedReplies'
 import { ticketService } from '@/services/tickets'
-import type { MessageType, TicketMessage } from '@/types/api'
+import type { CannedReply, MessageType, TicketMessage } from '@/types/api'
 
 vi.mock('@/services/tickets', () => ({
   ticketService: { postMessage: vi.fn<typeof ticketService.postMessage>() },
 }))
 
+vi.mock('@/services/cannedReplies', () => ({
+  cannedReplyService: {
+    list: vi.fn<typeof cannedReplyService.list>(),
+    render: vi.fn<typeof cannedReplyService.render>(),
+  },
+}))
+
 afterEach(() => vi.clearAllMocks())
+
+const canned: CannedReply[] = [
+  {
+    id: 1,
+    title: 'Refund on the way',
+    shortcut: 'refund',
+    body: 'Hi {{customer.first_name}}, your refund is on its way.',
+    times_used: 4,
+    updated_at: '2026-12-28T00:00:00Z',
+  },
+  {
+    id: 2,
+    title: 'Password reset steps',
+    shortcut: 'reset',
+    body: 'Here is how to reset your password.',
+    times_used: 1,
+    updated_at: '2026-12-28T00:00:00Z',
+  },
+]
 
 function message(type: MessageType, body: string): TicketMessage {
   return {
@@ -165,5 +192,57 @@ describe('MessageComposer', () => {
     expect(wrapper.get('[data-test="file-problem"]').text()).toBe(
       'setup.exe is a type of file that cannot be attached.',
     )
+  })
+
+  it('inserts a canned reply, filled in for this ticket, where the cursor is', async () => {
+    vi.mocked(cannedReplyService.list).mockResolvedValue(canned)
+    vi.mocked(cannedReplyService.render).mockResolvedValue('Hi Usman, your refund is on its way.')
+    const wrapper = mountComposer()
+    const textarea = wrapper.get('textarea')
+    await textarea.setValue('Thanks! ')
+
+    await wrapper.get('[data-test="open-canned"]').trigger('click')
+    await flushPromises()
+
+    expect(wrapper.findAll('[data-test="canned-option"]')).toHaveLength(2)
+    await wrapper.findAll('[data-test="canned-option"]')[0]!.trigger('click')
+    await flushPromises()
+
+    expect(cannedReplyService.render).toHaveBeenCalledWith('acme', 1, 7)
+    expect((textarea.element as HTMLTextAreaElement).value).toBe(
+      'Thanks! Hi Usman, your refund is on its way.',
+    )
+    expect(wrapper.find('[data-test="canned-picker"]').exists()).toBe(false)
+  })
+
+  it('opens the picker from a /shortcut and replaces it with the reply', async () => {
+    vi.mocked(cannedReplyService.list).mockResolvedValue(canned)
+    vi.mocked(cannedReplyService.render).mockResolvedValue('Here is how to reset your password.')
+    const wrapper = mountComposer()
+
+    await wrapper.get('textarea').setValue('/res')
+    await flushPromises()
+
+    const options = wrapper.findAll('[data-test="canned-option"]')
+    expect(options).toHaveLength(1)
+    expect(options[0]!.text()).toContain('Password reset steps')
+
+    await wrapper.get('[data-test="canned-search"]').trigger('keydown', { key: 'Enter' })
+    await flushPromises()
+
+    expect(cannedReplyService.render).toHaveBeenCalledWith('acme', 2, 7)
+    expect((wrapper.get('textarea').element as HTMLTextAreaElement).value).toBe(
+      'Here is how to reset your password.',
+    )
+  })
+
+  it('says so when there are no canned replies yet', async () => {
+    vi.mocked(cannedReplyService.list).mockResolvedValue([])
+    const wrapper = mountComposer()
+
+    await wrapper.get('[data-test="open-canned"]').trigger('click')
+    await flushPromises()
+
+    expect(wrapper.get('[data-test="canned-empty"]').text()).toBe('No canned replies yet.')
   })
 })

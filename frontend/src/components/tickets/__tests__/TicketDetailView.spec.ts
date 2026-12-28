@@ -3,10 +3,18 @@ import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 
+import { cannedReplyService } from '@/services/cannedReplies'
 import { ticketService } from '@/services/tickets'
 import { useAuthStore } from '@/stores/auth'
 import type { Ticket, TicketMessage } from '@/types/api'
 import TicketDetailView from '@/views/tickets/TicketDetailView.vue'
+
+vi.mock('@/services/cannedReplies', () => ({
+  cannedReplyService: {
+    list: vi.fn<typeof cannedReplyService.list>(async () => []),
+    render: vi.fn<typeof cannedReplyService.render>(async () => ''),
+  },
+}))
 
 vi.mock('@/services/tickets', () => ({
   ticketService: {

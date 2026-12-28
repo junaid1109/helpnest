@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 
+import CannedReplyPicker from '@/components/tickets/CannedReplyPicker.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import { addFiles, formatBytes } from '@/lib/attachments'
 import { errorMessage, validationErrors } from '@/lib/http'
+import { cannedReplyService } from '@/services/cannedReplies'
 import { ticketService } from '@/services/tickets'
-import type { MessageType, TicketMessage } from '@/types/api'
+import type { CannedReply, MessageType, TicketMessage } from '@/types/api'
 
 const props = defineProps<{
   workspace: string
@@ -22,6 +24,9 @@ const sending = ref(false)
 const files = ref<File[]>([])
 const fileProblems = ref<string[]>([])
 const fileInput = ref<HTMLInputElement | null>(null)
+const textarea = ref<HTMLTextAreaElement | null>(null)
+const pickerOpen = ref(false)
+const inserting = ref(false)
 
 watch(
   () => props.repliesLocked,
@@ -67,6 +72,38 @@ const copy = computed(() =>
         button: 'Send reply',
       },
 )
+
+/** Typing "/refund" alone in the box opens the picker filtered to that shortcut. */
+const slashQuery = computed(() => (/^\/[\w-]*$/.test(body.value) ? body.value : ''))
+
+watch(slashQuery, (query) => {
+  if (query) pickerOpen.value = true
+})
+
+async function insertCanned(reply: CannedReply) {
+  inserting.value = true
+  error.value = ''
+
+  try {
+    const text = await cannedReplyService.render(props.workspace, reply.id, props.number)
+
+    if (slashQuery.value) {
+      body.value = text
+    } else {
+      const el = textarea.value
+      const at = el?.selectionStart ?? body.value.length
+      const end = el?.selectionEnd ?? at
+      body.value = body.value.slice(0, at) + text + body.value.slice(end)
+    }
+
+    pickerOpen.value = false
+    textarea.value?.focus()
+  } catch (e) {
+    error.value = errorMessage(e)
+  } finally {
+    inserting.value = false
+  }
+}
 
 function switchTo(next: MessageType) {
   if (next === 'reply' && props.repliesLocked) return
@@ -150,8 +187,18 @@ function onKeydown(event: KeyboardEvent) {
       </button>
     </div>
     <label for="message-body" class="sr-only">{{ copy.label }}</label>
+    <div v-if="pickerOpen" class="px-4 pt-3">
+      <CannedReplyPicker
+        :workspace="workspace"
+        :query="slashQuery"
+        @pick="insertCanned"
+        @close="pickerOpen = false"
+      />
+      <p v-if="inserting" class="mt-1 text-xs text-slate-500">Filling in the reply…</p>
+    </div>
     <textarea
       id="message-body"
+      ref="textarea"
       v-model="body"
       rows="4"
       :placeholder="copy.placeholder"
@@ -211,6 +258,15 @@ function onKeydown(event: KeyboardEvent) {
           data-test="file-input"
           @change="pickFiles"
         />
+        <BaseButton
+          variant="ghost"
+          :disabled="sending || inserting"
+          :aria-expanded="pickerOpen"
+          data-test="open-canned"
+          @click="pickerOpen = !pickerOpen"
+        >
+          Canned reply
+        </BaseButton>
         <BaseButton
           variant="ghost"
           :disabled="sending"
