@@ -15,7 +15,7 @@ const props = defineProps<{
   /** Closed tickets take internal notes but no more public replies. */
   repliesLocked?: boolean
 }>()
-const emit = defineEmits<{ sent: [message: TicketMessage] }>()
+const emit = defineEmits<{ sent: [message: TicketMessage]; composing: [value: boolean] }>()
 
 const mode = ref<MessageType>(props.repliesLocked ? 'note' : 'reply')
 const drafts = ref<Record<MessageType, string>>({ reply: '', note: '' })
@@ -36,6 +36,10 @@ watch(
 )
 
 const isNote = computed(() => mode.value === 'note')
+
+/** Only a public reply in progress counts as "typing", since that is what could collide. */
+const composing = computed(() => !isNote.value && drafts.value.reply.trim().length > 0)
+watch(composing, (value) => emit('composing', value))
 const body = computed({
   get: () => drafts.value[mode.value],
   set: (value: string) => (drafts.value[mode.value] = value),

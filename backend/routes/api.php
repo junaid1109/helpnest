@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\V1\TicketActivityController;
 use App\Http\Controllers\Api\V1\TicketAssignmentController;
 use App\Http\Controllers\Api\V1\TicketController;
 use App\Http\Controllers\Api\V1\TicketMessageController;
+use App\Http\Controllers\Api\V1\TicketPresenceController;
 use App\Http\Controllers\Api\V1\TicketStatusController;
 use App\Http\Controllers\Api\V1\TicketTagController;
 use App\Http\Controllers\Api\V1\WorkspaceController;
@@ -89,6 +90,8 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
                     Route::put('tickets/{ticket:number}/status', TicketStatusController::class)->name('tickets.status');
                     Route::put('tickets/{ticket:number}/tags', TicketTagController::class)->name('tickets.tags');
                     Route::get('tickets/{ticket:number}/activity', TicketActivityController::class)->name('tickets.activity');
+                    Route::post('tickets/{ticket:number}/presence', [TicketPresenceController::class, 'store'])->name('tickets.presence.store');
+                    Route::delete('tickets/{ticket:number}/presence', [TicketPresenceController::class, 'destroy'])->name('tickets.presence.destroy');
 
                     Route::get('tickets/{ticket:number}/messages', [TicketMessageController::class, 'index'])->name('tickets.messages.index');
                     Route::post('tickets/{ticket:number}/messages', [TicketMessageController::class, 'store'])->name('tickets.messages.store');

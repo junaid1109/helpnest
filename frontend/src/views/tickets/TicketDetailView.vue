@@ -4,9 +4,11 @@ import { RouterLink, useRoute } from 'vue-router'
 
 import ConversationThread from '@/components/tickets/ConversationThread.vue'
 import MessageComposer from '@/components/tickets/MessageComposer.vue'
+import PresenceBanner from '@/components/tickets/PresenceBanner.vue'
 import TagList from '@/components/tickets/TagList.vue'
 import TicketBadge from '@/components/tickets/TicketBadge.vue'
 import { useCurrentWorkspace } from '@/composables/useCurrentWorkspace'
+import { useTicketPresence } from '@/composables/useTicketPresence'
 import { errorMessage } from '@/lib/http'
 import { priorityLabels, statusLabels } from '@/lib/ticketViews'
 import { ticketService } from '@/services/tickets'
@@ -24,6 +26,8 @@ const loading = ref(true)
 const loadError = ref('')
 const actionError = ref('')
 const busy = ref(false)
+const composing = ref(false)
+const { viewers } = useTicketPresence(slug, number, composing)
 
 async function load() {
   loading.value = true
@@ -118,12 +122,14 @@ function onSent(message: TicketMessage) {
 
     <div class="grid gap-6 p-8 lg:grid-cols-[1fr_18rem]">
       <section class="space-y-6">
+        <PresenceBanner :viewers="viewers" />
         <ConversationThread :messages="messages" :workspace="slug" :number="ticket.number" />
         <MessageComposer
           :workspace="slug"
           :number="ticket.number"
           :replies-locked="ticket.status === 'closed'"
           @sent="onSent"
+          @composing="composing = $event"
         />
       </section>
 

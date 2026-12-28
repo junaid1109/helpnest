@@ -129,3 +129,10 @@ export interface CannedReply {
   created_by?: { id: number; name: string } | null
   updated_at: string
 }
+
+export interface TicketViewer {
+  id: number
+  name: string
+  composing: boolean
+  since: string
+}

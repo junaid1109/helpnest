@@ -6,6 +6,7 @@ import type {
   Ticket,
   TicketMessage,
   TicketStatus,
+  TicketViewer,
 } from '@/types/api'
 
 /** Query parameters the tickets API understands. Lists are sent comma separated. */
@@ -121,5 +122,18 @@ export const ticketService = {
       ...action,
     })
     return data
+  },
+
+  /** Tell the team you have this ticket open, and get back who else does. */
+  async heartbeat(slug: string, number: number, composing: boolean) {
+    const { data } = await http.post<{ viewers: TicketViewer[] }>(
+      `/workspaces/${slug}/tickets/${number}/presence`,
+      { composing },
+    )
+    return data.viewers
+  },
+
+  async leave(slug: string, number: number) {
+    await http.delete(`/workspaces/${slug}/tickets/${number}/presence`)
   },
 }

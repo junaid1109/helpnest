@@ -24,6 +24,8 @@ vi.mock('@/services/tickets', () => ({
     setStatus: vi.fn<typeof ticketService.setStatus>(),
     assign: vi.fn<typeof ticketService.assign>(),
     update: vi.fn<typeof ticketService.update>(),
+    heartbeat: vi.fn<typeof ticketService.heartbeat>(),
+    leave: vi.fn<typeof ticketService.leave>(),
     downloadAttachment: vi.fn<typeof ticketService.downloadAttachment>(),
   },
 }))
@@ -92,6 +94,8 @@ beforeEach(() => {
   })
   vi.mocked(ticketService.get).mockResolvedValue(ticket)
   vi.mocked(ticketService.messages).mockResolvedValue(conversation)
+  vi.mocked(ticketService.heartbeat).mockResolvedValue([])
+  vi.mocked(ticketService.leave).mockResolvedValue()
 })
 afterEach(() => vi.clearAllMocks())
 
@@ -144,6 +148,21 @@ describe('TicketDetailView', () => {
 
     expect(ticketService.setStatus).toHaveBeenCalledWith('acme', 7, 'solved')
     expect(wrapper.text()).toContain('Solved')
+  })
+
+  it('shows who else is on the ticket and tells them when you start typing', async () => {
+    vi.mocked(ticketService.heartbeat).mockResolvedValue([
+      { id: 5, name: 'Bilal', composing: true, since: '2026-12-28T13:00:00Z' },
+    ])
+    const wrapper = await mountDetail()
+
+    expect(ticketService.heartbeat).toHaveBeenCalledWith('acme', 7, false)
+    expect(wrapper.get('[data-test="presence-typing"]').text()).toContain('Bilal is typing a reply')
+
+    await wrapper.get('[data-test="message-body"]').setValue('Working on it')
+    await flushPromises()
+
+    expect(ticketService.heartbeat).toHaveBeenLastCalledWith('acme', 7, true)
   })
 
   it('changes the priority', async () => {

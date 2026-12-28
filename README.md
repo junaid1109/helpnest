@@ -147,6 +147,8 @@ All endpoints are prefixed with `/api/v1` and return JSON. Authenticated routes 
 | PUT | `/workspaces/{slug}/tickets/{number}/status` | Move to open, pending, on_hold, solved or closed; only allowed steps (see `next_statuses`) |
 | PUT | `/workspaces/{slug}/tickets/{number}/tags` | Set the ticket's `tags` by name; new names become tags |
 | GET | `/workspaces/{slug}/tickets/{number}/activity` | History of the ticket: who changed what and when, with a readable summary |
+| POST | `/workspaces/{slug}/tickets/{number}/presence` | Heartbeat while a ticket is open (`composing` true or false); returns the other people viewing it |
+| DELETE | `/workspaces/{slug}/tickets/{number}/presence` | Say you have left the ticket |
 | GET | `/workspaces/{slug}/tickets/{number}/messages` | The conversation, oldest first; `type=reply` leaves out internal notes |
 | POST | `/workspaces/{slug}/tickets/{number}/messages` | Add a public `reply` or an internal `note`, with up to 5 `attachments[]` (10 MB each) |
 | GET | `/workspaces/{slug}/tickets/{number}/attachments/{id}` | Download an attachment (members only) |
