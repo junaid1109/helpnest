@@ -202,4 +202,18 @@ describe('TicketsInboxView', () => {
       expect.objectContaining({ tag: 'billing', page: 1 }),
     )
   })
+
+  it('changes the sort order through the URL', async () => {
+    vi.mocked(ticketService.list).mockResolvedValue(page([]))
+    const { wrapper, router } = await mountAt('/w/acme/tickets?view=all')
+
+    await wrapper.get('[data-test="sort"]').setValue('newest')
+    await flushPromises()
+
+    expect(router.currentRoute.value.query).toEqual({ view: 'all', sort: 'newest' })
+    expect(ticketService.list).toHaveBeenLastCalledWith(
+      'acme',
+      expect.objectContaining({ sort: 'newest' }),
+    )
+  })
 })

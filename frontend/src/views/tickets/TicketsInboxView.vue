@@ -15,6 +15,7 @@ import {
   priorityLabels,
   routeQuery,
   savedViews,
+  sortLabels,
   stateFromRoute,
   statusLabels,
 } from '@/lib/ticketViews'
@@ -190,6 +191,18 @@ function since(date: string) {
       >
         <option value="">Any priority</option>
         <option v-for="(label, value) in priorityLabels" :key="value" :value="value">
+          {{ label }}
+        </option>
+      </select>
+      <label class="sr-only" for="sort-order">Sort</label>
+      <select
+        id="sort-order"
+        :value="state.sort"
+        class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+        data-test="sort"
+        @change="update({ sort: ($event.target as HTMLSelectElement).value as InboxState['sort'] })"
+      >
+        <option v-for="(label, value) in sortLabels" :key="value" :value="value">
           {{ label }}
         </option>
       </select>

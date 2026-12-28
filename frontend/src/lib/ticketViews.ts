@@ -34,6 +34,23 @@ export const priorityLabels: Record<TicketPriority, string> = {
   urgent: 'Urgent',
 }
 
+export type InboxSort = NonNullable<TicketQuery['sort']>
+
+export const sortLabels: Record<InboxSort, string> = {
+  urgency: 'Most urgent first',
+  newest: 'Newest first',
+  oldest: 'Oldest first',
+  updated: 'Recently updated',
+}
+
+/** Higher means more pressing; matches the weights the API sorts by. */
+export const priorityWeight: Record<TicketPriority, number> = {
+  low: 1,
+  normal: 2,
+  high: 3,
+  urgent: 4,
+}
+
 /** What the inbox shows, as kept in the URL so a view can be bookmarked or shared. */
 export interface InboxState {
   view: SavedViewId
@@ -41,6 +58,7 @@ export interface InboxState {
   priority: TicketPriority | ''
   tag: string
   q: string
+  sort: InboxSort
   page: number
 }
 
@@ -68,6 +86,7 @@ export function stateFromRoute(query: LocationQuery): InboxState {
       TicketPriority | '',
     tag: first(query.tag).trim().toLowerCase().slice(0, 40),
     q: first(query.q).trim(),
+    sort: oneOf(first(query.sort), Object.keys(sortLabels) as InboxSort[], 'urgency'),
     page: Number.isFinite(page) && page > 0 ? page : 1,
   }
 }
@@ -81,6 +100,7 @@ export function routeQuery(state: InboxState): Record<string, string> {
   if (state.priority) query.priority = state.priority
   if (state.tag) query.tag = state.tag
   if (state.q) query.q = state.q
+  if (state.sort !== 'urgency') query.sort = state.sort
   if (state.page > 1) query.page = String(state.page)
 
   return query
@@ -96,7 +116,7 @@ export function apiQuery(state: InboxState): TicketQuery {
     ...(state.priority ? { priority: state.priority } : {}),
     ...(state.tag ? { tag: state.tag } : {}),
     ...(state.q ? { q: state.q } : {}),
-    sort: 'urgency',
+    sort: state.sort,
     page: state.page,
     per_page: 25,
   }

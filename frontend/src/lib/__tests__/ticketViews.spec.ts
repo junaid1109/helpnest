@@ -6,7 +6,15 @@ describe('ticket inbox views', () => {
   it('opens on "My open" by default', () => {
     const state = stateFromRoute({})
 
-    expect(state).toEqual({ view: 'mine', status: '', priority: '', tag: '', q: '', page: 1 })
+    expect(state).toEqual({
+      view: 'mine',
+      status: '',
+      priority: '',
+      tag: '',
+      q: '',
+      sort: 'urgency',
+      page: 1,
+    })
     expect(apiQuery(state)).toMatchObject({ status: 'active', assignee: 'me', page: 1 })
   })
 
@@ -26,6 +34,7 @@ describe('ticket inbox views', () => {
       priority: '',
       tag: 'vip',
       q: 'refund',
+      sort: 'urgency',
       page: 1,
     })
   })
@@ -41,6 +50,7 @@ describe('ticket inbox views', () => {
       priority: 'high',
       tag: 'vip',
       q: '',
+      sort: 'urgency',
       page: 2,
     })
 
@@ -56,24 +66,57 @@ describe('ticket inbox views', () => {
   })
 
   it('shows every ticket in the "All" view', () => {
-    const query = apiQuery({ view: 'all', status: '', priority: '', tag: '', q: '', page: 1 })
+    const query = apiQuery({
+      view: 'all',
+      status: '',
+      priority: '',
+      tag: '',
+      q: '',
+      sort: 'urgency',
+      page: 1,
+    })
 
     expect(query.status).toBeUndefined()
     expect(query.assignee).toBeUndefined()
   })
 
   it('keeps the URL short by leaving out defaults', () => {
-    expect(routeQuery({ view: 'mine', status: '', priority: '', tag: '', q: '', page: 1 })).toEqual(
-      {},
-    )
     expect(
-      routeQuery({ view: 'all', status: 'open', priority: '', tag: 'vip', q: '#42', page: 3 }),
+      routeQuery({
+        view: 'mine',
+        status: '',
+        priority: '',
+        tag: '',
+        q: '',
+        sort: 'urgency',
+        page: 1,
+      }),
+    ).toEqual({})
+    expect(
+      routeQuery({
+        view: 'all',
+        status: 'open',
+        priority: '',
+        tag: 'vip',
+        q: '#42',
+        sort: 'oldest',
+        page: 3,
+      }),
     ).toEqual({
       view: 'all',
       status: 'open',
       tag: 'vip',
       q: '#42',
+      sort: 'oldest',
       page: '3',
     })
+  })
+
+  it('reads the sort order from the URL and sends it to the API', () => {
+    const state = stateFromRoute({ sort: 'updated' })
+
+    expect(state.sort).toBe('updated')
+    expect(apiQuery(state).sort).toBe('updated')
+    expect(stateFromRoute({ sort: 'random' }).sort).toBe('urgency')
   })
 })

@@ -23,6 +23,7 @@ vi.mock('@/services/tickets', () => ({
     postMessage: vi.fn<typeof ticketService.postMessage>(),
     setStatus: vi.fn<typeof ticketService.setStatus>(),
     assign: vi.fn<typeof ticketService.assign>(),
+    update: vi.fn<typeof ticketService.update>(),
     downloadAttachment: vi.fn<typeof ticketService.downloadAttachment>(),
   },
 }))
@@ -143,6 +144,17 @@ describe('TicketDetailView', () => {
 
     expect(ticketService.setStatus).toHaveBeenCalledWith('acme', 7, 'solved')
     expect(wrapper.text()).toContain('Solved')
+  })
+
+  it('changes the priority', async () => {
+    vi.mocked(ticketService.update).mockResolvedValue({ ...ticket, priority: 'urgent' })
+    const wrapper = await mountDetail()
+
+    await wrapper.get('[data-test="priority-change"]').setValue('urgent')
+    await flushPromises()
+
+    expect(ticketService.update).toHaveBeenCalledWith('acme', 7, { priority: 'urgent' })
+    expect(wrapper.get('[data-kind="priority"]').text()).toContain('Urgent')
   })
 
   it('assigns the ticket to the current user', async () => {

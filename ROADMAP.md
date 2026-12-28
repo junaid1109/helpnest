@@ -43,7 +43,7 @@ tick the box in the same commit that ships the item.
 - [x] 30. Tag management UI and tag filter in inbox
 - [x] 31. Canned replies (macros) CRUD API with placeholders like `{{customer.name}}`
 - [x] 32. Insert canned reply in the reply composer
-- [ ] 33. Ticket priorities with colour badges and sorting
+- [x] 33. Ticket priorities with colour badges and sorting
 - [ ] 34. Agent collision detection: show who is viewing a ticket
 - [ ] 35. Keyboard shortcuts for the inbox (j/k navigation, r to reply)
 - [ ] 36. Customer profile page with ticket history

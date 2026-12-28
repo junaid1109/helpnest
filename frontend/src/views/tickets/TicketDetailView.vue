@@ -11,7 +11,7 @@ import { errorMessage } from '@/lib/http'
 import { priorityLabels, statusLabels } from '@/lib/ticketViews'
 import { ticketService } from '@/services/tickets'
 import { useAuthStore } from '@/stores/auth'
-import type { Ticket, TicketMessage, TicketStatus } from '@/types/api'
+import type { Ticket, TicketMessage, TicketPriority, TicketStatus } from '@/types/api'
 
 const route = useRoute()
 const auth = useAuthStore()
@@ -62,6 +62,13 @@ function changeStatus(event: Event) {
   const status = (event.target as HTMLSelectElement).value as TicketStatus
   if (status && status !== ticket.value?.status) {
     void act(() => ticketService.setStatus(slug.value, number.value, status))
+  }
+}
+
+function changePriority(event: Event) {
+  const priority = (event.target as HTMLSelectElement).value as TicketPriority
+  if (priority !== ticket.value?.priority) {
+    void act(() => ticketService.update(slug.value, number.value, { priority }))
   }
 }
 
@@ -134,8 +141,21 @@ function onSent(message: TicketMessage) {
             <dd v-if="ticket.customer" class="text-slate-500">{{ ticket.customer.email }}</dd>
           </div>
           <div>
-            <dt class="text-xs text-slate-500">Priority</dt>
-            <dd>{{ priorityLabels[ticket.priority] }}</dd>
+            <dt class="text-xs text-slate-500"><label for="priority-change">Priority</label></dt>
+            <dd>
+              <select
+                id="priority-change"
+                :value="ticket.priority"
+                :disabled="busy"
+                class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5"
+                data-test="priority-change"
+                @change="changePriority"
+              >
+                <option v-for="(label, value) in priorityLabels" :key="value" :value="value">
+                  {{ label }}
+                </option>
+              </select>
+            </dd>
           </div>
           <div>
             <dt class="text-xs text-slate-500">Assignee</dt>

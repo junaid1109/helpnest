@@ -44,6 +44,15 @@ export const ticketService = {
     return data
   },
 
+  async update(
+    slug: string,
+    number: number,
+    payload: Partial<Pick<Ticket, 'subject' | 'priority' | 'channel'>>,
+  ) {
+    const { data } = await http.patch<Ticket>(`/workspaces/${slug}/tickets/${number}`, payload)
+    return data
+  },
+
   async messages(slug: string, number: number) {
     const { data } = await http.get<TicketMessage[]>(
       `/workspaces/${slug}/tickets/${number}/messages`,

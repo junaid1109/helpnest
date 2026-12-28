@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-import { priorityLabels, statusLabels } from '@/lib/ticketViews'
+import { priorityLabels, priorityWeight, statusLabels } from '@/lib/ticketViews'
 import type { TicketPriority, TicketStatus } from '@/types/api'
 
 const props = defineProps<
@@ -27,9 +27,25 @@ const label = computed(() =>
 
 <template>
   <span
-    class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset"
+    class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset"
     :class="styles[value]"
+    :data-kind="kind"
   >
+    <span
+      v-if="kind === 'priority'"
+      class="inline-flex gap-px"
+      aria-hidden="true"
+      data-test="priority-bars"
+    >
+      <span
+        v-for="bar in 4"
+        :key="bar"
+        class="h-2 w-0.5 rounded-sm"
+        :class="
+          bar <= priorityWeight[value as TicketPriority] ? 'bg-current' : 'bg-current opacity-25'
+        "
+      />
+    </span>
     {{ label }}
   </span>
 </template>
