@@ -55,6 +55,14 @@ class Workspace extends Model
     }
 
     /**
+     * @return HasMany<CannedReply, $this>
+     */
+    public function cannedReplies(): HasMany
+    {
+        return $this->hasMany(CannedReply::class);
+    }
+
+    /**
      * @return HasMany<Tag, $this>
      */
     public function tags(): HasMany

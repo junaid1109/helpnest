@@ -127,6 +127,12 @@ All endpoints are prefixed with `/api/v1` and return JSON. Authenticated routes 
 | PATCH | `/workspaces/{slug}` | Update name, time zone, settings (owner, admin) |
 | DELETE | `/workspaces/{slug}` | Delete workspace (owner) |
 | POST | `/workspaces/{slug}/transfer-ownership` | Hand ownership to a member; needs your password (owner) |
+| GET | `/workspaces/{slug}/canned-replies` | Saved replies, most used first; `q` searches title or `/shortcut` |
+| GET | `/workspaces/{slug}/canned-replies/placeholders` | Placeholders a reply can use, such as `{{customer.first_name}}` |
+| POST | `/workspaces/{slug}/canned-replies` | Save a reply (`title`, `body`, optional `shortcut`); unknown placeholders are refused |
+| PATCH | `/workspaces/{slug}/canned-replies/{id}` | Edit a reply (its author, owner or admin) |
+| DELETE | `/workspaces/{slug}/canned-replies/{id}` | Delete a reply (its author, owner or admin) |
+| POST | `/workspaces/{slug}/canned-replies/{id}/render` | Fill the placeholders for a `ticket` number and return the text |
 | GET | `/workspaces/{slug}/tags` | Tags with how many tickets use each |
 | POST | `/workspaces/{slug}/tags` | Create a tag (`name`, `color`) |
 | PATCH | `/workspaces/{slug}/tags/{id}` | Rename or recolour a tag (owner, admin) |

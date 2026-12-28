@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\BulkTicketController;
+use App\Http\Controllers\Api\V1\CannedReplyController;
 use App\Http\Controllers\Api\V1\InvitationAcceptanceController;
 use App\Http\Controllers\Api\V1\MessageAttachmentController;
 use App\Http\Controllers\Api\V1\ProfileController;
@@ -57,6 +58,15 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
                 Route::get('members', [WorkspaceMemberController::class, 'index'])->name('members.index');
                 Route::patch('members/{member}', [WorkspaceMemberController::class, 'update'])->name('members.update');
                 Route::delete('members/{member}', [WorkspaceMemberController::class, 'destroy'])->name('members.destroy');
+
+                Route::get('canned-replies', [CannedReplyController::class, 'index'])->name('canned-replies.index');
+                Route::get('canned-replies/placeholders', [CannedReplyController::class, 'placeholders'])->name('canned-replies.placeholders');
+                Route::post('canned-replies', [CannedReplyController::class, 'store'])->name('canned-replies.store');
+                Route::scopeBindings()->group(function () {
+                    Route::patch('canned-replies/{cannedReply}', [CannedReplyController::class, 'update'])->name('canned-replies.update');
+                    Route::delete('canned-replies/{cannedReply}', [CannedReplyController::class, 'destroy'])->name('canned-replies.destroy');
+                    Route::post('canned-replies/{cannedReply}/render', [CannedReplyController::class, 'render'])->name('canned-replies.render');
+                });
 
                 Route::get('tags', [TagController::class, 'index'])->name('tags.index');
                 Route::post('tags', [TagController::class, 'store'])->name('tags.store');
