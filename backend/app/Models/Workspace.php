@@ -63,6 +63,14 @@ class Workspace extends Model
     }
 
     /**
+     * @return HasMany<SlaPolicy, $this>
+     */
+    public function slaPolicies(): HasMany
+    {
+        return $this->hasMany(SlaPolicy::class);
+    }
+
+    /**
      * @return HasMany<Tag, $this>
      */
     public function tags(): HasMany

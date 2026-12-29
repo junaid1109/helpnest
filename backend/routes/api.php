@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\V1\CustomerController;
 use App\Http\Controllers\Api\V1\InvitationAcceptanceController;
 use App\Http\Controllers\Api\V1\MessageAttachmentController;
 use App\Http\Controllers\Api\V1\ProfileController;
+use App\Http\Controllers\Api\V1\SlaPolicyController;
 use App\Http\Controllers\Api\V1\TagController;
 use App\Http\Controllers\Api\V1\TicketActivityController;
 use App\Http\Controllers\Api\V1\TicketAssignmentController;
@@ -75,6 +76,10 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
                     Route::get('customers/{customer}', [CustomerController::class, 'show'])->name('customers.show');
                     Route::patch('customers/{customer}', [CustomerController::class, 'update'])->name('customers.update');
                 });
+
+                Route::get('sla-policies', [SlaPolicyController::class, 'index'])->name('sla-policies.index');
+                Route::put('sla-policies', [SlaPolicyController::class, 'update'])->name('sla-policies.update');
+                Route::delete('sla-policies', [SlaPolicyController::class, 'destroy'])->name('sla-policies.destroy');
 
                 Route::get('tags', [TagController::class, 'index'])->name('tags.index');
                 Route::post('tags', [TagController::class, 'store'])->name('tags.store');

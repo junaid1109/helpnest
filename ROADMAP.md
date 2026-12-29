@@ -50,7 +50,7 @@ tick the box in the same commit that ships the item.
 
 ## Milestone 4: SLA and automation
 
-- [ ] 37. SLA policies per priority (first response and resolution targets)
+- [x] 37. SLA policies per priority (first response and resolution targets)
 - [ ] 38. Calculate SLA due dates on ticket create and status change
 - [ ] 39. Scheduled command to flag tickets breaching SLA
 - [ ] 40. SLA badges and countdown in inbox and ticket page

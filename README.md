@@ -137,6 +137,9 @@ All endpoints are prefixed with `/api/v1` and return JSON. Authenticated routes 
 | PATCH | `/workspaces/{slug}/canned-replies/{id}` | Edit a reply (its author, owner or admin) |
 | DELETE | `/workspaces/{slug}/canned-replies/{id}` | Delete a reply (its author, owner or admin) |
 | POST | `/workspaces/{slug}/canned-replies/{id}/render` | Fill the placeholders for a `ticket` number and return the text |
+| GET | `/workspaces/{slug}/sla-policies` | First response and resolution targets for each priority, with defaults filled in |
+| PUT | `/workspaces/{slug}/sla-policies` | Set targets for one or more priorities (owners and admins) |
+| DELETE | `/workspaces/{slug}/sla-policies` | Go back to the default targets (owners and admins) |
 | GET | `/workspaces/{slug}/tags` | Tags with how many tickets use each |
 | POST | `/workspaces/{slug}/tags` | Create a tag (`name`, `color`) |
 | PATCH | `/workspaces/{slug}/tags/{id}` | Rename or recolour a tag (owner, admin) |
