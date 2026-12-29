@@ -61,6 +61,12 @@ export interface Customer {
   name: string
   email: string
   company: string | null
+  phone?: string | null
+  timezone?: string | null
+  last_contacted_at?: string | null
+  created_at?: string
+  tickets_count?: number
+  open_tickets_count?: number
 }
 
 export interface Tag {

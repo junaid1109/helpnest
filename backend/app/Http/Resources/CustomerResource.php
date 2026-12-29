@@ -21,6 +21,12 @@ class CustomerResource extends JsonResource
             'name' => $this->name,
             'email' => $this->email,
             'company' => $this->company,
+            'phone' => $this->whenHas('phone'),
+            'timezone' => $this->whenHas('timezone'),
+            'last_contacted_at' => $this->whenHas('last_contacted_at'),
+            'created_at' => $this->whenHas('created_at'),
+            'tickets_count' => $this->whenCounted('tickets'),
+            'open_tickets_count' => $this->whenCounted('openTickets'),
         ];
     }
 }

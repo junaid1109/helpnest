@@ -69,6 +69,11 @@ const router = createRouter({
           component: () => import('@/views/tickets/TicketDetailView.vue'),
         },
         {
+          path: 'customers/:id(\\d+)',
+          name: 'customers.show',
+          component: () => import('@/views/customers/CustomerProfileView.vue'),
+        },
+        {
           path: 'tags',
           name: 'tags',
           component: () => import('@/views/workspace/TagsView.vue'),

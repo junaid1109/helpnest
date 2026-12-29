@@ -128,6 +128,9 @@ All endpoints are prefixed with `/api/v1` and return JSON. Authenticated routes 
 | PATCH | `/workspaces/{slug}` | Update name, time zone, settings (owner, admin) |
 | DELETE | `/workspaces/{slug}` | Delete workspace (owner) |
 | POST | `/workspaces/{slug}/transfer-ownership` | Hand ownership to a member; needs your password (owner) |
+| GET | `/workspaces/{slug}/customers` | Customers, most recently in touch first, with ticket counts; `q` searches name, email or company |
+| GET | `/workspaces/{slug}/customers/{id}` | One customer with total and open ticket counts |
+| PATCH | `/workspaces/{slug}/customers/{id}` | Correct a customer's name, email, phone, company or time zone |
 | GET | `/workspaces/{slug}/canned-replies` | Saved replies, most used first; `q` searches title or `/shortcut` |
 | GET | `/workspaces/{slug}/canned-replies/placeholders` | Placeholders a reply can use, such as `{{customer.first_name}}` |
 | POST | `/workspaces/{slug}/canned-replies` | Save a reply (`title`, `body`, optional `shortcut`); unknown placeholders are refused |

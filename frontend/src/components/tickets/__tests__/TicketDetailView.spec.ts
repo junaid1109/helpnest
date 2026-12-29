@@ -73,6 +73,7 @@ async function mountDetail(path = '/w/acme/tickets/7') {
     routes: [
       { path: '/w/:workspace/tickets', name: 'tickets', component: TicketDetailView },
       { path: '/w/:workspace/tickets/:number', name: 'tickets.show', component: TicketDetailView },
+      { path: '/w/:workspace/customers/:id', name: 'customers.show', component: TicketDetailView },
     ],
   })
   await router.push(path)
@@ -115,6 +116,7 @@ describe('TicketDetailView', () => {
     expect(ticketService.get).toHaveBeenCalledWith('acme', 7)
     expect(wrapper.get('[data-test="subject"]').text()).toBe('#7Checkout page is blank')
     expect(wrapper.get('[data-test="customer"]').text()).toBe('Usman Tariq')
+    expect(wrapper.get('[data-test="customer"] a').attributes('href')).toBe('/w/acme/customers/3')
     expect(wrapper.get('[data-test="message-reply"]').text()).toContain('My checkout is broken.')
     expect(wrapper.get('[data-test="message-note"]').text()).toContain('Internal note')
   })

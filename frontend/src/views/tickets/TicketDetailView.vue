@@ -157,7 +157,17 @@ function onSent(message: TicketMessage) {
           <div>
             <dt class="text-xs text-slate-500">Customer</dt>
             <dd class="font-medium text-slate-900" data-test="customer">
-              {{ ticket.customer?.name ?? 'Unknown' }}
+              <RouterLink
+                v-if="ticket.customer"
+                :to="{
+                  name: 'customers.show',
+                  params: { workspace: slug, id: ticket.customer.id },
+                }"
+                class="hover:text-brand-700 hover:underline"
+              >
+                {{ ticket.customer.name }}
+              </RouterLink>
+              <template v-else>Unknown</template>
             </dd>
             <dd v-if="ticket.customer" class="text-slate-500">{{ ticket.customer.email }}</dd>
           </div>

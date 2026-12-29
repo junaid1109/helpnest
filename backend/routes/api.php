@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\BulkTicketController;
 use App\Http\Controllers\Api\V1\CannedReplyController;
+use App\Http\Controllers\Api\V1\CustomerController;
 use App\Http\Controllers\Api\V1\InvitationAcceptanceController;
 use App\Http\Controllers\Api\V1\MessageAttachmentController;
 use App\Http\Controllers\Api\V1\ProfileController;
@@ -67,6 +68,12 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
                     Route::patch('canned-replies/{cannedReply}', [CannedReplyController::class, 'update'])->name('canned-replies.update');
                     Route::delete('canned-replies/{cannedReply}', [CannedReplyController::class, 'destroy'])->name('canned-replies.destroy');
                     Route::post('canned-replies/{cannedReply}/render', [CannedReplyController::class, 'render'])->name('canned-replies.render');
+                });
+
+                Route::get('customers', [CustomerController::class, 'index'])->name('customers.index');
+                Route::scopeBindings()->group(function () {
+                    Route::get('customers/{customer}', [CustomerController::class, 'show'])->name('customers.show');
+                    Route::patch('customers/{customer}', [CustomerController::class, 'update'])->name('customers.update');
                 });
 
                 Route::get('tags', [TagController::class, 'index'])->name('tags.index');

@@ -97,6 +97,16 @@ class Customer extends Model
     }
 
     /**
+     * Tickets the team still has to work on.
+     *
+     * @return HasMany<Ticket, $this>
+     */
+    public function openTickets(): HasMany
+    {
+        return $this->tickets()->active();
+    }
+
+    /**
      * Match on name, email or company.
      *
      * @param  Builder<Customer>  $query

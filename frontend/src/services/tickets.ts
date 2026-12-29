@@ -15,6 +15,7 @@ export interface TicketQuery {
   priority?: string
   assignee?: string
   tag?: string
+  customer?: number
   q?: string
   sort?: 'urgency' | 'newest' | 'oldest' | 'updated'
   page?: number
