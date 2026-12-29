@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
-import { RouterLink, useRoute } from 'vue-router'
+import { computed, nextTick, ref, watch } from 'vue'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import ConversationThread from '@/components/tickets/ConversationThread.vue'
 import MessageComposer from '@/components/tickets/MessageComposer.vue'
@@ -8,6 +8,7 @@ import PresenceBanner from '@/components/tickets/PresenceBanner.vue'
 import TagList from '@/components/tickets/TagList.vue'
 import TicketBadge from '@/components/tickets/TicketBadge.vue'
 import { useCurrentWorkspace } from '@/composables/useCurrentWorkspace'
+import { useHotkeys } from '@/composables/useHotkeys'
 import { useTicketPresence } from '@/composables/useTicketPresence'
 import { errorMessage } from '@/lib/http'
 import { priorityLabels, statusLabels } from '@/lib/ticketViews'
@@ -26,6 +27,8 @@ const loading = ref(true)
 const loadError = ref('')
 const actionError = ref('')
 const busy = ref(false)
+const router = useRouter()
+const composer = ref<InstanceType<typeof MessageComposer> | null>(null)
 const composing = ref(false)
 const { viewers } = useTicketPresence(slug, number, composing)
 
@@ -44,6 +47,12 @@ async function load() {
     loadError.value = errorMessage(e)
   } finally {
     loading.value = false
+  }
+
+  // Arriving with ?reply=1 (the inbox "r" shortcut) puts the cursor in the reply box.
+  if (ticket.value && route.query.reply) {
+    await nextTick()
+    composer.value?.focusReply()
   }
 }
 
@@ -68,6 +77,11 @@ function changeStatus(event: Event) {
     void act(() => ticketService.setStatus(slug.value, number.value, status))
   }
 }
+
+useHotkeys({
+  r: () => composer.value?.focusReply(),
+  u: () => router.push({ name: 'tickets', params: { workspace: slug.value } }),
+})
 
 function changePriority(event: Event) {
   const priority = (event.target as HTMLSelectElement).value as TicketPriority
@@ -125,6 +139,7 @@ function onSent(message: TicketMessage) {
         <PresenceBanner :viewers="viewers" />
         <ConversationThread :messages="messages" :workspace="slug" :number="ticket.number" />
         <MessageComposer
+          ref="composer"
           :workspace="slug"
           :number="ticket.number"
           :replies-locked="ticket.status === 'closed'"

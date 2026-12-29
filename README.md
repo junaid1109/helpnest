@@ -31,8 +31,9 @@ isolated, with role based access for owners, admins and agents.
 | Multi-tenant workspaces with roles (owner, admin, agent) | ✅ |
 | Team management (invite by email, change role, remove member) | ✅ |
 | Vue 3 app shell with workspace switcher | ✅ |
-| Tickets, conversations and internal notes | 🚧 |
-| Tags, canned replies, bulk actions | 🚧 |
+| Tickets, conversations, internal notes, attachments and full text search | ✅ |
+| Tags, canned replies, bulk actions, collision detection | ✅ |
+| Keyboard shortcuts in the inbox (press `?` in the app) | ✅ |
 | SLA policies and breach alerts | 🚧 |
 | Customer portal and inbound email | 🚧 |
 | Reporting dashboard | 🚧 |

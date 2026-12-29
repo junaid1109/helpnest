@@ -1,4 +1,4 @@
-import { flushPromises, mount } from '@vue/test-utils'
+import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
@@ -67,7 +67,7 @@ const conversation: TicketMessage[] = [
   },
 ]
 
-async function mountDetail() {
+async function mountDetail(path = '/w/acme/tickets/7') {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
@@ -75,13 +75,19 @@ async function mountDetail() {
       { path: '/w/:workspace/tickets/:number', name: 'tickets.show', component: TicketDetailView },
     ],
   })
-  await router.push('/w/acme/tickets/7')
+  await router.push(path)
   await router.isReady()
 
-  const wrapper = mount(TicketDetailView, { global: { plugins: [router] } })
+  const wrapper = mount(TicketDetailView, {
+    global: { plugins: [router] },
+    attachTo: document.body,
+  })
   await flushPromises()
   return wrapper
 }
+
+// Pages listen for shortcuts on window, so each test must clean up its page.
+enableAutoUnmount(afterEach)
 
 beforeEach(() => {
   setActivePinia(createPinia())
@@ -97,7 +103,10 @@ beforeEach(() => {
   vi.mocked(ticketService.heartbeat).mockResolvedValue([])
   vi.mocked(ticketService.leave).mockResolvedValue()
 })
-afterEach(() => vi.clearAllMocks())
+afterEach(() => {
+  vi.clearAllMocks()
+  document.body.innerHTML = ''
+})
 
 describe('TicketDetailView', () => {
   it('shows the ticket, its customer and the conversation', async () => {
@@ -163,6 +172,20 @@ describe('TicketDetailView', () => {
     await flushPromises()
 
     expect(ticketService.heartbeat).toHaveBeenLastCalledWith('acme', 7, true)
+  })
+
+  it('puts the cursor in the reply box when opened with ?reply=1', async () => {
+    const wrapper = await mountDetail('/w/acme/tickets/7?reply=1')
+
+    expect(document.activeElement).toBe(wrapper.get('[data-test="message-body"]').element)
+  })
+
+  it('focuses the reply box with r', async () => {
+    const wrapper = await mountDetail()
+
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'r', cancelable: true }))
+
+    expect(document.activeElement).toBe(wrapper.get('[data-test="message-body"]').element)
   })
 
   it('changes the priority', async () => {

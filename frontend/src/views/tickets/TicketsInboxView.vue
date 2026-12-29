@@ -3,11 +3,13 @@ import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import BulkActionBar from '@/components/tickets/BulkActionBar.vue'
+import ShortcutHelp from '@/components/tickets/ShortcutHelp.vue'
 import TagList from '@/components/tickets/TagList.vue'
 import TicketBadge from '@/components/tickets/TicketBadge.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import PageHeader from '@/components/ui/PageHeader.vue'
 import { useCurrentWorkspace } from '@/composables/useCurrentWorkspace'
+import { useHotkeys } from '@/composables/useHotkeys'
 import { errorMessage } from '@/lib/http'
 import {
   apiQuery,
@@ -34,6 +36,9 @@ const error = ref('')
 const search = ref(state.value.q)
 const selected = ref<number[]>([])
 const tags = ref<Tag[]>([])
+const highlighted = ref(0)
+const showHelp = ref(false)
+const searchInput = ref<HTMLInputElement | null>(null)
 
 async function loadTags() {
   // The filter still works by URL if tags cannot be listed, so a failure here stays quiet.
@@ -53,6 +58,7 @@ async function load() {
     // Ignore answers to filters the user has already moved away from.
     if (request === latest) {
       result.value = page
+      highlighted.value = Math.min(highlighted.value, Math.max(page.data.length - 1, 0))
       // Keep only selections that are still on screen.
       const visible = new Set(page.data.map((ticket) => ticket.number))
       selected.value = selected.value.filter((number) => visible.has(number))
@@ -92,6 +98,47 @@ function bulkDone(outcome: BulkResult) {
   selected.value = []
   void load()
 }
+
+function move(step: number) {
+  const count = result.value?.data.length ?? 0
+  if (count === 0) return
+  highlighted.value = Math.min(Math.max(highlighted.value + step, 0), count - 1)
+  document
+    .querySelector(`[data-row-index="${highlighted.value}"]`)
+    ?.scrollIntoView?.({ block: 'nearest' })
+}
+
+function open(reply = false) {
+  const ticket = result.value?.data[highlighted.value]
+  if (!ticket) return
+  router.push({
+    name: 'tickets.show',
+    params: { workspace: slug.value, number: ticket.number },
+    query: reply ? { reply: '1' } : {},
+  })
+}
+
+function toggleHighlighted() {
+  const ticket = result.value?.data[highlighted.value]
+  if (!ticket) return
+  selected.value = selected.value.includes(ticket.number)
+    ? selected.value.filter((n) => n !== ticket.number)
+    : [...selected.value, ticket.number]
+}
+
+useHotkeys({
+  j: () => move(1),
+  ArrowDown: () => move(1),
+  k: () => move(-1),
+  ArrowUp: () => move(-1),
+  Enter: () => open(),
+  o: () => open(),
+  r: () => open(true),
+  x: toggleHighlighted,
+  '/': () => searchInput.value?.focus(),
+  '?': () => (showHelp.value = !showHelp.value),
+  Escape: () => (showHelp.value = false),
+})
 
 function submitSearch() {
   update({ q: search.value.trim() })
@@ -143,6 +190,7 @@ function since(date: string) {
         <label for="ticket-search" class="sr-only">Search tickets</label>
         <input
           id="ticket-search"
+          ref="searchInput"
           v-model="search"
           type="search"
           placeholder="Search subjects, messages, customers or #number"
@@ -248,7 +296,17 @@ function since(date: string) {
           </tr>
         </thead>
         <tbody class="divide-y divide-slate-100" :class="{ 'opacity-60': loading }">
-          <tr v-for="ticket in result?.data ?? []" :key="ticket.id" data-test="ticket-row">
+          <tr
+            v-for="(ticket, index) in result?.data ?? []"
+            :key="ticket.id"
+            :data-row-index="index"
+            :aria-current="index === highlighted ? 'true' : undefined"
+            :class="
+              index === highlighted ? 'bg-brand-50/60 shadow-[inset_3px_0_0] shadow-brand-500' : ''
+            "
+            data-test="ticket-row"
+            @click="highlighted = index"
+          >
             <td class="px-4 py-3">
               <input
                 v-model="selected"
@@ -282,6 +340,14 @@ function since(date: string) {
         </tbody>
       </table>
     </div>
+
+    <p class="text-xs text-slate-400">
+      Press
+      <kbd class="rounded border border-slate-300 px-1 font-mono">?</kbd>
+      for keyboard shortcuts.
+    </p>
+
+    <ShortcutHelp v-if="showHelp" @close="showHelp = false" />
 
     <footer
       v-if="meta && meta.total > 0"

@@ -45,7 +45,7 @@ tick the box in the same commit that ships the item.
 - [x] 32. Insert canned reply in the reply composer
 - [x] 33. Ticket priorities with colour badges and sorting
 - [x] 34. Agent collision detection: show who is viewing a ticket
-- [ ] 35. Keyboard shortcuts for the inbox (j/k navigation, r to reply)
+- [x] 35. Keyboard shortcuts for the inbox (j/k navigation, r to reply)
 - [ ] 36. Customer profile page with ticket history
 
 ## Milestone 4: SLA and automation

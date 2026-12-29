@@ -109,6 +109,14 @@ async function insertCanned(reply: CannedReply) {
   }
 }
 
+/** Lets the page put the cursor in the box, for example after the "r" shortcut. */
+function focusReply() {
+  if (!props.repliesLocked) mode.value = 'reply'
+  textarea.value?.focus()
+}
+
+defineExpose({ focusReply })
+
 function switchTo(next: MessageType) {
   if (next === 'reply' && props.repliesLocked) return
   mode.value = next

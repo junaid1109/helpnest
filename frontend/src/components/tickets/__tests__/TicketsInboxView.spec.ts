@@ -1,4 +1,4 @@
-import { flushPromises, mount } from '@vue/test-utils'
+import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
@@ -67,11 +67,17 @@ async function mountAt(path: string) {
   await router.push(path)
   await router.isReady()
 
-  const wrapper = mount(TicketsInboxView, { global: { plugins: [router] } })
+  const wrapper = mount(TicketsInboxView, {
+    global: { plugins: [router] },
+    attachTo: document.body,
+  })
   await flushPromises()
 
   return { wrapper, router }
 }
+
+// Pages listen for shortcuts on window, so each test must clean up its page.
+enableAutoUnmount(afterEach)
 
 beforeEach(() => {
   setActivePinia(createPinia())
@@ -80,7 +86,14 @@ beforeEach(() => {
     { id: 2, name: 'billing', color: 'amber' },
   ])
 })
-afterEach(() => vi.clearAllMocks())
+afterEach(() => {
+  vi.clearAllMocks()
+  document.body.innerHTML = ''
+})
+
+function press(key: string) {
+  window.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }))
+}
 
 describe('TicketsInboxView', () => {
   it('loads "My open" first and lists the tickets', async () => {
@@ -215,5 +228,63 @@ describe('TicketsInboxView', () => {
       'acme',
       expect.objectContaining({ sort: 'newest' }),
     )
+  })
+
+  it('moves through tickets with j and k and opens one with Enter', async () => {
+    vi.mocked(ticketService.list).mockResolvedValue(
+      page([
+        ticket(),
+        ticket({ id: 2, number: 2, reference: '#2' }),
+        ticket({ id: 3, number: 3, reference: '#3' }),
+      ]),
+    )
+    const { wrapper, router } = await mountAt('/w/acme/tickets')
+    const current = () =>
+      wrapper.findAll('[data-test="ticket-row"]').findIndex((row) => row.attributes('aria-current'))
+
+    expect(current()).toBe(0)
+    press('j')
+    press('j')
+    press('j')
+    await flushPromises()
+    expect(current()).toBe(2)
+
+    press('k')
+    await flushPromises()
+    expect(current()).toBe(1)
+
+    press('Enter')
+    await flushPromises()
+    expect(router.currentRoute.value.fullPath).toBe('/w/acme/tickets/2')
+  })
+
+  it('opens the highlighted ticket ready to reply with r', async () => {
+    vi.mocked(ticketService.list).mockResolvedValue(page([ticket()]))
+    const { router } = await mountAt('/w/acme/tickets')
+
+    press('r')
+    await flushPromises()
+
+    expect(router.currentRoute.value.fullPath).toBe('/w/acme/tickets/1?reply=1')
+  })
+
+  it('selects with x, focuses search with / and shows help with ?', async () => {
+    vi.mocked(ticketService.list).mockResolvedValue(page([ticket()]))
+    const { wrapper } = await mountAt('/w/acme/tickets')
+
+    press('x')
+    await flushPromises()
+    expect(wrapper.get('[data-test="bulk-count"]').text()).toBe('1 selected')
+
+    press('/')
+    expect(document.activeElement).toBe(wrapper.get('[data-test="search"]').element)
+    ;(document.activeElement as HTMLElement).blur()
+
+    press('?')
+    await flushPromises()
+    expect(wrapper.find('[data-test="shortcut-help"]').exists()).toBe(true)
+    press('Escape')
+    await flushPromises()
+    expect(wrapper.find('[data-test="shortcut-help"]').exists()).toBe(false)
   })
 })
