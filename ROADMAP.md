@@ -52,7 +52,7 @@ tick the box in the same commit that ships the item.
 
 - [x] 37. SLA policies per priority (first response and resolution targets)
 - [x] 38. Calculate SLA due dates on ticket create and status change
-- [ ] 39. Scheduled command to flag tickets breaching SLA
+- [x] 39. Scheduled command to flag tickets breaching SLA
 - [ ] 40. SLA badges and countdown in inbox and ticket page
 - [ ] 41. Business hours per workspace used in SLA calculation
 - [ ] 42. Auto-assignment rule: round robin among available agents

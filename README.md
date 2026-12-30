@@ -95,6 +95,7 @@ php artisan key:generate
 touch database/database.sqlite
 php artisan migrate --seed   # includes demo data
 php artisan serve            # http://localhost:8000
+php artisan schedule:work    # runs the SLA breach check every minute
 
 # Web app (new terminal)
 cd frontend

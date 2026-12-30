@@ -75,7 +75,7 @@ class TicketService
             $ticket->fill($data);
 
             if ($ticket->isDirty('priority')) {
-                $this->sla->calculate($ticket);
+                $this->sla->clearBreachesNoLongerDue($this->sla->calculate($ticket));
             }
 
             $ticket->save();

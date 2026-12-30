@@ -60,6 +60,28 @@ class TicketSla
     }
 
     /**
+     * After a change of target, such as a lower priority, drop a breach flag whose new due
+     * date has not passed yet. A miss that still stands keeps its flag.
+     */
+    public function clearBreachesNoLongerDue(Ticket $ticket): Ticket
+    {
+        $now = now();
+
+        if ($ticket->first_responded_at === null
+            && ($ticket->first_response_due_at === null || $ticket->first_response_due_at->isAfter($now))) {
+            $ticket->first_response_breached_at = null;
+        }
+
+        $stoppedAt = $ticket->sla_paused_at ?? $now;
+
+        if ($ticket->resolution_due_at === null || $ticket->resolution_due_at->isAfter($stoppedAt)) {
+            $ticket->resolution_breached_at = null;
+        }
+
+        return $ticket;
+    }
+
+    /**
      * Stop or restart the resolution clock when the status changes.
      */
     public function statusChanged(Ticket $ticket, TicketStatus $from, TicketStatus $to): Ticket

@@ -9,4 +9,5 @@ enum TicketEvent: string
     case StatusChanged = 'status_changed';
     case Assigned = 'assigned';
     case Unassigned = 'unassigned';
+    case SlaBreached = 'sla_breached';
 }

@@ -149,4 +149,6 @@ export interface TicketSla {
   resolution_due_at: string | null
   /** True while the resolution clock is stopped (pending, on hold or solved). */
   paused: boolean
+  first_response_breached: boolean
+  resolution_breached: boolean
 }
