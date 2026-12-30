@@ -11,6 +11,7 @@ use App\Models\Customer;
 use App\Models\Ticket;
 use App\Models\User;
 use App\Models\Workspace;
+use App\Services\TicketSla;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\App;
@@ -106,15 +107,16 @@ class DemoSeeder extends Seeder
             $workspace->members()->syncWithoutDetaching($members);
 
             if ($slug === 'acme-support' && ! $workspace->tickets()->withTrashed()->exists()) {
-                $this->seedTickets($workspace->id);
+                $this->seedTickets($workspace);
             }
         }
 
         $this->command?->info('Demo ready. Sign in as '.self::OWNER_EMAIL.' / '.self::PASSWORD);
     }
 
-    private function seedTickets(int $workspaceId): void
+    private function seedTickets(Workspace $workspace): void
     {
+        $workspaceId = $workspace->id;
         $customers = [];
 
         foreach (self::ACME_CUSTOMERS as $email => $customer) {
@@ -140,7 +142,8 @@ class DemoSeeder extends Seeder
                 'created_at' => $openedAt,
                 'updated_at' => $openedAt,
             ]);
-            $ticket->save();
+            $ticket->setRelation('workspace', $workspace);
+            app(TicketSla::class)->start($ticket)->save();
 
             $this->seedConversation($ticket, $openedAt);
         }

@@ -36,6 +36,11 @@ class TicketResource extends JsonResource
                 'name' => $this->creator->name,
             ] : null),
             'first_responded_at' => $this->first_responded_at,
+            'sla' => [
+                'first_response_due_at' => $this->first_response_due_at,
+                'resolution_due_at' => $this->resolution_due_at,
+                'paused' => $this->sla_paused_at !== null,
+            ],
             'solved_at' => $this->solved_at,
             'closed_at' => $this->closed_at,
             'created_at' => $this->created_at,

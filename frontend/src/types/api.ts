@@ -90,6 +90,7 @@ export interface Ticket {
   assignee?: { id: number; name: string } | null
   created_by?: { id: number; name: string } | null
   first_responded_at: string | null
+  sla?: TicketSla
   solved_at: string | null
   closed_at: string | null
   created_at: string
@@ -141,4 +142,11 @@ export interface TicketViewer {
   name: string
   composing: boolean
   since: string
+}
+
+export interface TicketSla {
+  first_response_due_at: string | null
+  resolution_due_at: string | null
+  /** True while the resolution clock is stopped (pending, on hold or solved). */
+  paused: boolean
 }

@@ -14,7 +14,10 @@ use Illuminate\Support\Facades\DB;
  */
 class TicketStatusService
 {
-    public function __construct(private readonly TicketActivityLogger $activity) {}
+    public function __construct(
+        private readonly TicketActivityLogger $activity,
+        private readonly TicketSla $sla,
+    ) {}
 
     public function transition(Ticket $ticket, TicketStatus $next, ?User $actor = null): Ticket
     {
@@ -36,6 +39,8 @@ class TicketStatusService
             // Reopening means the earlier solution did not hold.
             default => $ticket->solved_at = null,
         };
+
+        $this->sla->statusChanged($ticket, $current, $next);
 
         DB::transaction(function () use ($ticket, $current, $next, $actor) {
             $ticket->save();

@@ -31,6 +31,7 @@ class Ticket extends Model
         'priority' => 'normal',
         'priority_weight' => 2,
         'channel' => 'web',
+        'sla_paused_seconds' => 0,
     ];
 
     protected function casts(): array
@@ -41,6 +42,10 @@ class Ticket extends Model
             'priority' => TicketPriority::class,
             'channel' => TicketChannel::class,
             'first_responded_at' => 'datetime',
+            'first_response_due_at' => 'datetime',
+            'resolution_due_at' => 'datetime',
+            'sla_paused_at' => 'datetime',
+            'sla_paused_seconds' => 'integer',
             'solved_at' => 'datetime',
             'closed_at' => 'datetime',
         ];

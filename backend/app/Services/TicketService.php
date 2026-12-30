@@ -20,6 +20,7 @@ class TicketService
     public function __construct(
         private readonly TicketActivityLogger $activity,
         private readonly TicketSearch $search,
+        private readonly TicketSla $sla,
     ) {}
 
     /**
@@ -45,6 +46,9 @@ class TicketService
                 'created_by' => $author->id,
             ]);
 
+            $ticket->setRelation('workspace', $workspace);
+            $this->sla->start($ticket)->save();
+
             $customer->forceFill(['last_contacted_at' => now()])->save();
 
             $this->activity->record($ticket, TicketEvent::Created, $author);
@@ -68,7 +72,13 @@ class TicketService
     {
         return DB::transaction(function () use ($ticket, $data, $actor) {
             $before = $this->activity->snapshot($ticket);
-            $ticket->fill($data)->save();
+            $ticket->fill($data);
+
+            if ($ticket->isDirty('priority')) {
+                $this->sla->calculate($ticket);
+            }
+
+            $ticket->save();
 
             if ($changes = $this->activity->diff($before, $ticket)) {
                 $this->activity->record($ticket, TicketEvent::Updated, $actor, $changes);
