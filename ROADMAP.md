@@ -54,7 +54,7 @@ tick the box in the same commit that ships the item.
 - [x] 38. Calculate SLA due dates on ticket create and status change
 - [x] 39. Scheduled command to flag tickets breaching SLA
 - [x] 40. SLA badges and countdown in inbox and ticket page
-- [ ] 41. Business hours per workspace used in SLA calculation
+- [x] 41. Business hours per workspace used in SLA calculation
 - [ ] 42. Auto-assignment rule: round robin among available agents
 - [ ] 43. Auto-close solved tickets after N days (configurable)
 

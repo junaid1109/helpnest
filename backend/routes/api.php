@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\BulkTicketController;
+use App\Http\Controllers\Api\V1\BusinessHoursController;
 use App\Http\Controllers\Api\V1\CannedReplyController;
 use App\Http\Controllers\Api\V1\CustomerController;
 use App\Http\Controllers\Api\V1\InvitationAcceptanceController;
@@ -76,6 +77,10 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
                     Route::get('customers/{customer}', [CustomerController::class, 'show'])->name('customers.show');
                     Route::patch('customers/{customer}', [CustomerController::class, 'update'])->name('customers.update');
                 });
+
+                Route::get('business-hours', [BusinessHoursController::class, 'show'])->name('business-hours.show');
+                Route::put('business-hours', [BusinessHoursController::class, 'update'])->name('business-hours.update');
+                Route::delete('business-hours', [BusinessHoursController::class, 'destroy'])->name('business-hours.destroy');
 
                 Route::get('sla-policies', [SlaPolicyController::class, 'index'])->name('sla-policies.index');
                 Route::put('sla-policies', [SlaPolicyController::class, 'update'])->name('sla-policies.update');

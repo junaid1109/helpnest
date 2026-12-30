@@ -138,6 +138,9 @@ All endpoints are prefixed with `/api/v1` and return JSON. Authenticated routes 
 | PATCH | `/workspaces/{slug}/canned-replies/{id}` | Edit a reply (its author, owner or admin) |
 | DELETE | `/workspaces/{slug}/canned-replies/{id}` | Delete a reply (its author, owner or admin) |
 | POST | `/workspaces/{slug}/canned-replies/{id}/render` | Fill the placeholders for a `ticket` number and return the text |
+| GET | `/workspaces/{slug}/business-hours` | Working hours and time zone the SLA clocks run in, or round the clock |
+| PUT | `/workspaces/{slug}/business-hours` | Set a start and end time for each day, or a day off (owners and admins) |
+| DELETE | `/workspaces/{slug}/business-hours` | Go back to working round the clock (owners and admins) |
 | GET | `/workspaces/{slug}/sla-policies` | First response and resolution targets for each priority, with defaults filled in |
 | PUT | `/workspaces/{slug}/sla-policies` | Set targets for one or more priorities (owners and admins) |
 | DELETE | `/workspaces/{slug}/sla-policies` | Go back to the default targets (owners and admins) |
