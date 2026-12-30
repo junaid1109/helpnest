@@ -5,11 +5,13 @@ import { RouterLink, useRoute, useRouter } from 'vue-router'
 import BulkActionBar from '@/components/tickets/BulkActionBar.vue'
 import ShortcutHelp from '@/components/tickets/ShortcutHelp.vue'
 import TagList from '@/components/tickets/TagList.vue'
+import SlaBadge from '@/components/tickets/SlaBadge.vue'
 import TicketBadge from '@/components/tickets/TicketBadge.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import PageHeader from '@/components/ui/PageHeader.vue'
 import { useCurrentWorkspace } from '@/composables/useCurrentWorkspace'
 import { useHotkeys } from '@/composables/useHotkeys'
+import { useNow } from '@/composables/useNow'
 import { errorMessage } from '@/lib/http'
 import {
   apiQuery,
@@ -26,6 +28,7 @@ import { type BulkResult, ticketService } from '@/services/tickets'
 import type { Paginated, Tag, Ticket } from '@/types/api'
 
 const route = useRoute()
+const now = useNow()
 const router = useRouter()
 const { slug } = useCurrentWorkspace()
 
@@ -291,6 +294,7 @@ function since(date: string) {
             <th class="px-4 py-3 font-medium">Customer</th>
             <th class="px-4 py-3 font-medium">Status</th>
             <th class="px-4 py-3 font-medium">Priority</th>
+            <th class="px-4 py-3 font-medium">SLA</th>
             <th class="px-4 py-3 font-medium">Assignee</th>
             <th class="px-4 py-3 font-medium">Updated</th>
           </tr>
@@ -329,11 +333,12 @@ function since(date: string) {
             <td class="px-4 py-3 text-slate-600">{{ ticket.customer?.name ?? 'Unknown' }}</td>
             <td class="px-4 py-3"><TicketBadge kind="status" :value="ticket.status" /></td>
             <td class="px-4 py-3"><TicketBadge kind="priority" :value="ticket.priority" /></td>
+            <td class="px-4 py-3"><SlaBadge :ticket="ticket" :now="now" /></td>
             <td class="px-4 py-3 text-slate-600">{{ ticket.assignee?.name ?? 'Unassigned' }}</td>
             <td class="px-4 py-3 text-slate-500">{{ since(ticket.updated_at) }}</td>
           </tr>
           <tr v-if="!loading && result && result.data.length === 0">
-            <td colspan="7" class="px-4 py-12 text-center text-slate-500" data-test="empty">
+            <td colspan="8" class="px-4 py-12 text-center text-slate-500" data-test="empty">
               No tickets match this view.
             </td>
           </tr>

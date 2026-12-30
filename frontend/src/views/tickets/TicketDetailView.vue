@@ -6,9 +6,11 @@ import ConversationThread from '@/components/tickets/ConversationThread.vue'
 import MessageComposer from '@/components/tickets/MessageComposer.vue'
 import PresenceBanner from '@/components/tickets/PresenceBanner.vue'
 import TagList from '@/components/tickets/TagList.vue'
+import SlaBadge from '@/components/tickets/SlaBadge.vue'
 import TicketBadge from '@/components/tickets/TicketBadge.vue'
 import { useCurrentWorkspace } from '@/composables/useCurrentWorkspace'
 import { useHotkeys } from '@/composables/useHotkeys'
+import { useNow } from '@/composables/useNow'
 import { useTicketPresence } from '@/composables/useTicketPresence'
 import { errorMessage } from '@/lib/http'
 import { priorityLabels, statusLabels } from '@/lib/ticketViews'
@@ -17,6 +19,11 @@ import { useAuthStore } from '@/stores/auth'
 import type { Ticket, TicketMessage, TicketPriority, TicketStatus } from '@/types/api'
 
 const route = useRoute()
+const now = useNow()
+
+function when(date: string) {
+  return new Date(date).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+}
 const auth = useAuthStore()
 const { slug } = useCurrentWorkspace()
 
@@ -130,6 +137,7 @@ function onSent(message: TicketMessage) {
       <div class="mt-2 flex gap-2">
         <TicketBadge kind="status" :value="ticket.status" />
         <TicketBadge kind="priority" :value="ticket.priority" />
+        <SlaBadge :ticket="ticket" :now="now" />
         <TagList :tags="ticket.tags ?? []" />
       </div>
     </header>
@@ -186,6 +194,36 @@ function onSent(message: TicketMessage) {
                   {{ label }}
                 </option>
               </select>
+            </dd>
+          </div>
+          <div v-if="ticket.sla" data-test="sla-details">
+            <dt class="text-xs text-slate-500">SLA</dt>
+            <dd class="mt-1 space-y-1">
+              <p :class="{ 'text-red-700': ticket.sla.first_response_breached }">
+                First reply
+                <span v-if="ticket.first_responded_at"
+                  >sent {{ when(ticket.first_responded_at) }}</span
+                >
+                <span v-else-if="ticket.sla.first_response_due_at">
+                  due {{ when(ticket.sla.first_response_due_at) }}
+                </span>
+                <span v-else>has no target</span>
+                <span v-if="ticket.sla.first_response_breached"> (missed)</span>
+              </p>
+              <p :class="{ 'text-red-700': ticket.sla.resolution_breached }">
+                Resolution
+                <span v-if="ticket.sla.resolution_due_at">
+                  due {{ when(ticket.sla.resolution_due_at) }}
+                </span>
+                <span v-else>has no target</span>
+                <span v-if="ticket.sla.resolution_breached"> (missed)</span>
+                <span
+                  v-else-if="ticket.sla.paused && ticket.status !== 'closed'"
+                  class="text-slate-500"
+                >
+                  (clock stopped)
+                </span>
+              </p>
             </dd>
           </div>
           <div>
