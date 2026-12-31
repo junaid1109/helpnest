@@ -21,6 +21,7 @@ class TicketService
         private readonly TicketActivityLogger $activity,
         private readonly TicketSearch $search,
         private readonly TicketSla $sla,
+        private readonly RoundRobinAssigner $roundRobin,
     ) {}
 
     /**
@@ -37,12 +38,20 @@ class TicketService
                     array_filter(['name' => $data['customer']['name'] ?? null]),
                 );
 
+            $assigneeId = $data['assignee_id'] ?? null;
+            // Nobody picked an assignee: let the workspace's round robin choose, if it is on.
+            $autoAssigned = $assigneeId === null && $workspace->auto_assign;
+
+            if ($autoAssigned) {
+                $assigneeId = $this->roundRobin->next($workspace)?->id;
+            }
+
             $ticket = $workspace->tickets()->create([
                 'customer_id' => $customer->id,
                 'subject' => $data['subject'],
                 'priority' => $data['priority'] ?? TicketPriority::Normal->value,
                 'channel' => $data['channel'] ?? TicketChannel::Web->value,
-                'assignee_id' => $data['assignee_id'] ?? null,
+                'assignee_id' => $assigneeId,
                 'created_by' => $author->id,
             ]);
 
@@ -54,7 +63,8 @@ class TicketService
             $this->activity->record($ticket, TicketEvent::Created, $author);
 
             if ($ticket->assignee_id !== null) {
-                $this->activity->record($ticket, TicketEvent::Assigned, $author, [
+                // An automatic assignment has no person behind it, so the history shows no actor.
+                $this->activity->record($ticket, TicketEvent::Assigned, $autoAssigned ? null : $author, [
                     'assignee' => ['from' => null, 'to' => $ticket->assignee?->name],
                 ]);
             }

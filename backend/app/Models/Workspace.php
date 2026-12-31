@@ -30,6 +30,7 @@ class Workspace extends Model
         return [
             'settings' => 'array',
             'business_hours' => 'array',
+            'auto_assign' => 'boolean',
             'ticket_counter' => 'integer',
         ];
     }
@@ -93,7 +94,7 @@ class Workspace extends Model
     public function members(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'workspace_user')
-            ->withPivot('role')
+            ->withPivot('role', 'available')
             ->withTimestamps();
     }
 

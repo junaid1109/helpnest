@@ -23,6 +23,7 @@ class MemberResource extends JsonResource
             'name' => $this->name,
             'email' => $this->email,
             'role' => $this->pivot?->role,
+            'available' => (bool) ($this->pivot?->available ?? true),
             'joined_at' => $this->pivot?->created_at,
         ];
     }

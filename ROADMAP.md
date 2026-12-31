@@ -55,7 +55,7 @@ tick the box in the same commit that ships the item.
 - [x] 39. Scheduled command to flag tickets breaching SLA
 - [x] 40. SLA badges and countdown in inbox and ticket page
 - [x] 41. Business hours per workspace used in SLA calculation
-- [ ] 42. Auto-assignment rule: round robin among available agents
+- [x] 42. Auto-assignment rule: round robin among available agents
 - [ ] 43. Auto-close solved tickets after N days (configurable)
 
 ## Milestone 5: Notifications and channels

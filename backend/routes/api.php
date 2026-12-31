@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\AutoAssignmentController;
 use App\Http\Controllers\Api\V1\BulkTicketController;
 use App\Http\Controllers\Api\V1\BusinessHoursController;
 use App\Http\Controllers\Api\V1\CannedReplyController;
@@ -77,6 +78,10 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
                     Route::get('customers/{customer}', [CustomerController::class, 'show'])->name('customers.show');
                     Route::patch('customers/{customer}', [CustomerController::class, 'update'])->name('customers.update');
                 });
+
+                Route::get('auto-assignment', [AutoAssignmentController::class, 'show'])->name('auto-assignment.show');
+                Route::put('auto-assignment', [AutoAssignmentController::class, 'update'])->name('auto-assignment.update');
+                Route::put('availability', [AutoAssignmentController::class, 'availability'])->name('availability.update');
 
                 Route::get('business-hours', [BusinessHoursController::class, 'show'])->name('business-hours.show');
                 Route::put('business-hours', [BusinessHoursController::class, 'update'])->name('business-hours.update');

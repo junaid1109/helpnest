@@ -15,6 +15,8 @@ export interface Workspace {
   plan: string
   timezone: string
   settings: Record<string, unknown>
+  /** New tickets go to available members in turn. */
+  auto_assign?: boolean
   role?: WorkspaceRole
   members_count?: number
   owner?: User
@@ -26,6 +28,8 @@ export interface Member {
   name: string
   email: string
   role: WorkspaceRole
+  /** Whether the member takes part in auto-assignment right now. */
+  available?: boolean
   joined_at: string
 }
 
