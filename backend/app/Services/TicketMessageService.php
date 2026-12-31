@@ -16,7 +16,10 @@ use Throwable;
 
 class TicketMessageService
 {
-    public function __construct(private readonly TicketStatusService $statuses) {}
+    public function __construct(
+        private readonly TicketStatusService $statuses,
+        private readonly TicketNotifier $notifier,
+    ) {}
 
     /**
      * Add a public reply or an internal note from a team member.
@@ -105,6 +108,8 @@ class TicketMessageService
             $this->statuses->reopenForCustomerReply($ticket);
             $ticket->touch();
             $ticket->customer?->forceFill(['last_contacted_at' => now()])->save();
+
+            $this->notifier->customerReplied($ticket, $message);
 
             return $message;
         });

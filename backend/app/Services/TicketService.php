@@ -22,6 +22,7 @@ class TicketService
         private readonly TicketSearch $search,
         private readonly TicketSla $sla,
         private readonly RoundRobinAssigner $roundRobin,
+        private readonly TicketNotifier $notifier,
     ) {}
 
     /**
@@ -67,6 +68,7 @@ class TicketService
                 $this->activity->record($ticket, TicketEvent::Assigned, $autoAssigned ? null : $author, [
                     'assignee' => ['from' => null, 'to' => $ticket->assignee?->name],
                 ]);
+                $this->notifier->assigned($ticket->setRelation('workspace', $workspace), $ticket->assignee, $autoAssigned ? null : $author);
             }
 
             return $ticket->load(['customer', 'assignee']);
@@ -150,6 +152,10 @@ class TicketService
                     $actor,
                     ['assignee' => ['from' => $previous, 'to' => $assignee?->name]],
                 );
+
+                if ($assignee !== null) {
+                    $this->notifier->assigned($ticket, $assignee, $actor);
+                }
             });
         }
 

@@ -122,6 +122,10 @@ All endpoints are prefixed with `/api/v1` and return JSON. Authenticated routes 
 | GET | `/auth/me` | Current user and their workspaces |
 | POST | `/auth/logout` | Revoke the current token |
 | PATCH | `/profile` | Update name and email; a new email needs your current password |
+| GET | `/notifications` | Your notifications, newest first, with the unread count; `unread=1` for unread only |
+| GET | `/notifications/unread-count` | How many notifications you have not read |
+| POST | `/notifications/{id}/read` | Mark one notification as read |
+| POST | `/notifications/read-all` | Mark every notification as read |
 | PUT | `/profile/password` | Change password and sign out other devices |
 | GET | `/workspaces` | Workspaces you belong to |
 | POST | `/workspaces` | Create a workspace |

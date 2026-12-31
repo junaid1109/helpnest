@@ -60,7 +60,7 @@ tick the box in the same commit that ships the item.
 
 ## Milestone 5: Notifications and channels
 
-- [ ] 44. Database notifications for assignment and new customer replies
+- [x] 44. Database notifications for assignment and new customer replies
 - [ ] 45. Notification bell with unread count in the app shell
 - [ ] 46. Email notifications (queued mailables) with per-user preferences
 - [ ] 47. Inbound email webhook that creates tickets and replies

@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\V1\CannedReplyController;
 use App\Http\Controllers\Api\V1\CustomerController;
 use App\Http\Controllers\Api\V1\InvitationAcceptanceController;
 use App\Http\Controllers\Api\V1\MessageAttachmentController;
+use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\ProfileController;
 use App\Http\Controllers\Api\V1\SlaPolicyController;
 use App\Http\Controllers\Api\V1\TagController;
@@ -50,6 +51,13 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::put('profile/password', [ProfileController::class, 'password'])
             ->middleware('throttle:auth')
             ->name('profile.password');
+
+        Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
+        Route::get('notifications/unread-count', [NotificationController::class, 'unreadCount'])->name('notifications.unread-count');
+        Route::post('notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
+        Route::post('notifications/{id}/read', [NotificationController::class, 'read'])
+            ->whereUuid('id')
+            ->name('notifications.read');
 
         Route::apiResource('workspaces', WorkspaceController::class)->only(['index', 'store']);
 

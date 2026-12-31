@@ -158,3 +158,20 @@ export interface TicketSla {
   first_response_breached: boolean
   resolution_breached: boolean
 }
+
+export type AppNotificationType = 'ticket.assigned' | 'ticket.customer_replied'
+
+export interface AppNotification {
+  id: string
+  type: AppNotificationType
+  data: {
+    workspace: { slug: string; name: string }
+    ticket: { number: number; reference: string; subject: string }
+    message: string
+    actor?: string | null
+    customer?: string | null
+    excerpt?: string
+  }
+  read_at: string | null
+  created_at: string
+}
