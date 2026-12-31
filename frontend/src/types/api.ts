@@ -17,6 +17,8 @@ export interface Workspace {
   settings: Record<string, unknown>
   /** New tickets go to available members in turn. */
   auto_assign?: boolean
+  /** Days a solved ticket waits before it closes; null means never. */
+  auto_close_after_days?: number | null
   role?: WorkspaceRole
   members_count?: number
   owner?: User

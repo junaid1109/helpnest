@@ -56,7 +56,7 @@ tick the box in the same commit that ships the item.
 - [x] 40. SLA badges and countdown in inbox and ticket page
 - [x] 41. Business hours per workspace used in SLA calculation
 - [x] 42. Auto-assignment rule: round robin among available agents
-- [ ] 43. Auto-close solved tickets after N days (configurable)
+- [x] 43. Auto-close solved tickets after N days (configurable)
 
 ## Milestone 5: Notifications and channels
 

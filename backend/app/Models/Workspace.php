@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-#[Fillable(['owner_id', 'name', 'slug', 'plan', 'timezone', 'business_hours', 'settings'])]
+#[Fillable(['owner_id', 'name', 'slug', 'plan', 'timezone', 'business_hours', 'auto_close_after_days', 'settings'])]
 class Workspace extends Model
 {
     /** @use HasFactory<WorkspaceFactory> */
@@ -25,12 +25,23 @@ class Workspace extends Model
      */
     private array $resolvedRoles = [];
 
+    /**
+     * Mirrors the column defaults, so a workspace just created reads the same as one loaded.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'auto_assign' => false,
+        'auto_close_after_days' => 7,
+    ];
+
     protected function casts(): array
     {
         return [
             'settings' => 'array',
             'business_hours' => 'array',
             'auto_assign' => 'boolean',
+            'auto_close_after_days' => 'integer',
             'ticket_counter' => 'integer',
         ];
     }

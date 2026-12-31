@@ -24,6 +24,7 @@ class WorkspaceResource extends JsonResource
             'timezone' => $this->timezone,
             'settings' => $this->settings ?? (object) [],
             'auto_assign' => (bool) $this->auto_assign,
+            'auto_close_after_days' => $this->auto_close_after_days,
             'role' => $this->whenPivotLoaded('workspace_user', fn () => $this->pivot->role),
             'members_count' => $this->whenCounted('members'),
             'owner' => UserResource::make($this->whenLoaded('owner')),
