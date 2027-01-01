@@ -96,13 +96,14 @@ class TicketMessageService
     /**
      * Record a message the customer sent, for example by replying to an email.
      */
-    public function receiveFromCustomer(Ticket $ticket, string $body): TicketMessage
+    public function receiveFromCustomer(Ticket $ticket, string $body, ?string $emailMessageId = null): TicketMessage
     {
-        return DB::transaction(function () use ($ticket, $body) {
+        return DB::transaction(function () use ($ticket, $body, $emailMessageId) {
             $message = $ticket->messages()->create([
                 'type' => MessageType::Reply,
                 'customer_id' => $ticket->customer_id,
                 'body' => $body,
+                'email_message_id' => $emailMessageId,
             ]);
 
             $this->statuses->reopenForCustomerReply($ticket);

@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\BulkTicketController;
 use App\Http\Controllers\Api\V1\BusinessHoursController;
 use App\Http\Controllers\Api\V1\CannedReplyController;
 use App\Http\Controllers\Api\V1\CustomerController;
+use App\Http\Controllers\Api\V1\InboundEmailController;
 use App\Http\Controllers\Api\V1\InvitationAcceptanceController;
 use App\Http\Controllers\Api\V1\MessageAttachmentController;
 use App\Http\Controllers\Api\V1\NotificationController;
@@ -46,6 +47,11 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             ->middleware('auth:sanctum')
             ->name('accept');
     });
+
+    // Signed by the mail provider rather than a user token.
+    Route::post('inbound/email', InboundEmailController::class)
+        ->middleware('throttle:inbound')
+        ->name('inbound.email');
 
     Route::middleware('auth:sanctum')->group(function () {
         Route::patch('profile', [ProfileController::class, 'update'])->name('profile.update');

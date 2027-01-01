@@ -20,4 +20,16 @@ return [
         ],
     ],
 
+    'inbound_email' => [
+        // Shared secret the email provider signs each webhook with (HMAC-SHA256 of the raw body).
+        // Leave empty to turn the webhook off.
+        'secret' => env('HELPNEST_INBOUND_SECRET'),
+
+        // Customers write to {workspace-slug}@this-domain, or any+{workspace-slug}@this-domain.
+        'domain' => env('HELPNEST_INBOUND_DOMAIN', 'inbound.helpnest.test'),
+
+        // Longest email body kept, in characters. Anything past it is cut.
+        'max_body' => 20000,
+    ],
+
 ];

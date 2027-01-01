@@ -19,6 +19,8 @@ export interface Workspace {
   auto_assign?: boolean
   /** Days a solved ticket waits before it closes; null means never. */
   auto_close_after_days?: number | null
+  /** Customers can email this address to open a ticket. */
+  inbound_email?: string
   role?: WorkspaceRole
   members_count?: number
   owner?: User

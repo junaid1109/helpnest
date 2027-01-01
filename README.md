@@ -123,6 +123,7 @@ All endpoints are prefixed with `/api/v1` and return JSON. Authenticated routes 
 | GET | `/auth/me` | Current user and their workspaces |
 | POST | `/auth/logout` | Revoke the current token |
 | PATCH | `/profile` | Update name and email; a new email needs your current password |
+| POST | `/inbound/email` | Webhook for your mail provider: turns an email into a ticket or a reply. Signed with `X-HelpNest-Signature` (HMAC-SHA256 of the body with `HELPNEST_INBOUND_SECRET`) |
 | GET | `/notifications` | Your notifications, newest first, with the unread count; `unread=1` for unread only |
 | GET | `/notifications/unread-count` | How many notifications you have not read |
 | POST | `/notifications/{id}/read` | Mark one notification as read |

@@ -28,7 +28,7 @@ class TicketService
     /**
      * @param  array{subject: string, priority?: string, channel?: string, assignee_id?: int|null, customer_id?: int, customer?: array{email: string, name?: string|null}}  $data
      */
-    public function create(Workspace $workspace, User $author, array $data): Ticket
+    public function create(Workspace $workspace, ?User $author, array $data): Ticket
     {
         return DB::transaction(function () use ($workspace, $author, $data) {
             $customer = isset($data['customer_id'])
@@ -53,7 +53,8 @@ class TicketService
                 'priority' => $data['priority'] ?? TicketPriority::Normal->value,
                 'channel' => $data['channel'] ?? TicketChannel::Web->value,
                 'assignee_id' => $assigneeId,
-                'created_by' => $author->id,
+                // No author when the ticket came from outside, for example by email.
+                'created_by' => $author?->id,
             ]);
 
             $ticket->setRelation('workspace', $workspace);

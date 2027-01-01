@@ -63,7 +63,7 @@ tick the box in the same commit that ships the item.
 - [x] 44. Database notifications for assignment and new customer replies
 - [x] 45. Notification bell with unread count in the app shell
 - [x] 46. Email notifications (queued mailables) with per-user preferences
-- [ ] 47. Inbound email webhook that creates tickets and replies
+- [x] 47. Inbound email webhook that creates tickets and replies
 - [ ] 48. Public customer portal: submit a ticket form per workspace
 - [ ] 49. Customer portal: view ticket status by secure link
 

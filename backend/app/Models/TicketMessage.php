@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['ticket_id', 'type', 'user_id', 'customer_id', 'body'])]
+#[Fillable(['ticket_id', 'type', 'user_id', 'customer_id', 'body', 'email_message_id'])]
 class TicketMessage extends Model
 {
     /** @use HasFactory<TicketMessageFactory> */
