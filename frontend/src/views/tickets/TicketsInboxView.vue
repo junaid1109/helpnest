@@ -12,6 +12,7 @@ import PageHeader from '@/components/ui/PageHeader.vue'
 import { useCurrentWorkspace } from '@/composables/useCurrentWorkspace'
 import { useHotkeys } from '@/composables/useHotkeys'
 import { useNow } from '@/composables/useNow'
+import { since } from '@/lib/time'
 import { errorMessage } from '@/lib/http'
 import {
   apiQuery,
@@ -155,14 +156,6 @@ watch(
 )
 
 const meta = computed(() => result.value?.meta)
-
-function since(date: string) {
-  const minutes = Math.round((Date.now() - new Date(date).getTime()) / 60_000)
-  if (minutes < 60) return `${Math.max(minutes, 1)}m ago`
-  const hours = Math.round(minutes / 60)
-  if (hours < 24) return `${hours}h ago`
-  return `${Math.round(hours / 24)}d ago`
-}
 </script>
 
 <template>

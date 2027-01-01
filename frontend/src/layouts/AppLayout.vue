@@ -2,10 +2,13 @@
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
+import NotificationBell from '@/components/layout/NotificationBell.vue'
 import WorkspaceSwitcher from '@/components/layout/WorkspaceSwitcher.vue'
 import { useAuthStore } from '@/stores/auth'
+import { useNotificationStore } from '@/stores/notifications'
 
 const auth = useAuthStore()
+const notifications = useNotificationStore()
 const route = useRoute()
 const router = useRouter()
 
@@ -29,6 +32,7 @@ const initials = computed(() =>
 )
 
 async function logout() {
+  notifications.$reset()
   await auth.logout().catch(() => undefined)
   await router.replace({ name: 'login' })
 }
@@ -39,7 +43,8 @@ async function logout() {
     <aside class="flex w-64 shrink-0 flex-col gap-6 bg-slate-900 p-4 text-slate-300">
       <div class="flex items-center gap-2 px-2 text-lg font-semibold text-white">
         <span class="grid size-8 place-items-center rounded-lg bg-brand-600">H</span>
-        HelpNest
+        <span class="flex-1">HelpNest</span>
+        <NotificationBell />
       </div>
 
       <WorkspaceSwitcher />
