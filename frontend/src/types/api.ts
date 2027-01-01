@@ -21,6 +21,8 @@ export interface Workspace {
   auto_close_after_days?: number | null
   /** Customers can email this address to open a ticket. */
   inbound_email?: string
+  /** Whether the public form at /portal/{slug} takes new tickets. */
+  portal_enabled?: boolean
   role?: WorkspaceRole
   members_count?: number
   owner?: User

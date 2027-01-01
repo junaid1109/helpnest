@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Enums\MessageType;
 use App\Enums\TicketChannel;
 use App\Enums\TicketStatus;
 use App\Models\Customer;
@@ -10,7 +9,6 @@ use App\Models\Ticket;
 use App\Models\TicketMessage;
 use App\Models\Workspace;
 use App\Support\EmailReplyText;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
@@ -57,22 +55,15 @@ class InboundEmailService
             return ['status' => 'replied', 'ticket' => $thread];
         }
 
-        $ticket = DB::transaction(function () use ($workspace, $email, $from, $body, $messageId) {
-            $ticket = $this->tickets->create($workspace, null, [
-                'subject' => $this->subject($email['subject'] ?? null),
-                'channel' => TicketChannel::Email->value,
-                'customer' => ['email' => $from, 'name' => $email['from']['name'] ?? null],
-            ]);
-
-            $ticket->messages()->create([
-                'type' => MessageType::Reply,
-                'customer_id' => $ticket->customer_id,
-                'body' => $body,
-                'email_message_id' => $messageId,
-            ]);
-
-            return $ticket;
-        });
+        $ticket = $this->tickets->openFromCustomer(
+            $workspace,
+            $from,
+            $email['from']['name'] ?? null,
+            $this->subject($email['subject'] ?? null),
+            $body,
+            TicketChannel::Email,
+            $messageId,
+        );
 
         return ['status' => 'created', 'ticket' => $ticket];
     }

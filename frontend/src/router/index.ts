@@ -31,6 +31,12 @@ const router = createRouter({
       component: () => import('@/views/invitations/AcceptInvitationView.vue'),
     },
     {
+      // Public: customers reach it from the workspace's website, signed in or not.
+      path: '/portal/:portal',
+      name: 'portal',
+      component: () => import('@/views/portal/PortalView.vue'),
+    },
+    {
       path: '/',
       name: 'home',
       meta: { requiresAuth: true },

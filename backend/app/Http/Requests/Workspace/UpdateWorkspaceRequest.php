@@ -21,6 +21,7 @@ class UpdateWorkspaceRequest extends FormRequest
             'name' => ['sometimes', 'string', 'min:2', 'max:80'],
             'timezone' => ['sometimes', 'timezone:all'],
             'settings' => ['sometimes', 'array'],
+            'portal_enabled' => ['sometimes', 'boolean'],
             'auto_close_after_days' => ['sometimes', 'nullable', 'integer', 'min:1', 'max:'.SolvedTicketCloser::MAX_DAYS],
         ];
     }

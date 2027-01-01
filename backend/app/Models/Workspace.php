@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-#[Fillable(['owner_id', 'name', 'slug', 'plan', 'timezone', 'business_hours', 'auto_close_after_days', 'settings'])]
+#[Fillable(['owner_id', 'name', 'slug', 'plan', 'timezone', 'business_hours', 'auto_close_after_days', 'portal_enabled', 'settings'])]
 class Workspace extends Model
 {
     /** @use HasFactory<WorkspaceFactory> */
@@ -33,6 +33,7 @@ class Workspace extends Model
     protected $attributes = [
         'auto_assign' => false,
         'auto_close_after_days' => 7,
+        'portal_enabled' => true,
     ];
 
     protected function casts(): array
@@ -42,6 +43,7 @@ class Workspace extends Model
             'business_hours' => 'array',
             'auto_assign' => 'boolean',
             'auto_close_after_days' => 'integer',
+            'portal_enabled' => 'boolean',
             'ticket_counter' => 'integer',
         ];
     }

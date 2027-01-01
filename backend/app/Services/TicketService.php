@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\MessageType;
 use App\Enums\TicketChannel;
 use App\Enums\TicketEvent;
 use App\Enums\TicketPriority;
@@ -73,6 +74,37 @@ class TicketService
             }
 
             return $ticket->load(['customer', 'assignee']);
+        });
+    }
+
+    /**
+     * Open a ticket on a customer's behalf, with their words as its first message. Used when the
+     * customer reaches the workspace from outside, by email or through the portal.
+     */
+    public function openFromCustomer(
+        Workspace $workspace,
+        string $email,
+        ?string $name,
+        string $subject,
+        string $body,
+        TicketChannel $channel,
+        ?string $emailMessageId = null,
+    ): Ticket {
+        return DB::transaction(function () use ($workspace, $email, $name, $subject, $body, $channel, $emailMessageId) {
+            $ticket = $this->create($workspace, null, [
+                'subject' => $subject,
+                'channel' => $channel->value,
+                'customer' => ['email' => $email, 'name' => $name],
+            ]);
+
+            $ticket->messages()->create([
+                'type' => MessageType::Reply,
+                'customer_id' => $ticket->customer_id,
+                'body' => $body,
+                'email_message_id' => $emailMessageId,
+            ]);
+
+            return $ticket;
         });
     }
 

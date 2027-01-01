@@ -31,6 +31,11 @@ class AppServiceProvider extends ServiceProvider
             strtolower((string) $request->input('email')).'|'.$request->ip()
         ));
 
+        // Runs before route binding, so the workspace is still the slug from the address.
+        RateLimiter::for('portal', fn (Request $request) => Limit::perMinute(5)->by(
+            $request->ip().'|'.(string) $request->route()?->originalParameter('workspace')
+        ));
+
         RateLimiter::for('inbound', fn (Request $request) => Limit::perMinute(600)->by($request->ip()));
 
         RateLimiter::for('api', fn (Request $request) => Limit::perMinute(120)->by(

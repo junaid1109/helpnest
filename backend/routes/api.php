@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\V1\InvitationAcceptanceController;
 use App\Http\Controllers\Api\V1\MessageAttachmentController;
 use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\NotificationPreferenceController;
+use App\Http\Controllers\Api\V1\PortalController;
 use App\Http\Controllers\Api\V1\ProfileController;
 use App\Http\Controllers\Api\V1\SlaPolicyController;
 use App\Http\Controllers\Api\V1\TagController;
@@ -46,6 +47,14 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::post('accept', [InvitationAcceptanceController::class, 'accept'])
             ->middleware('auth:sanctum')
             ->name('accept');
+    });
+
+    // The public portal: no account needed, so each address gets only a few tickets a minute.
+    Route::prefix('portal/{workspace}')->name('portal.')->group(function () {
+        Route::get('/', [PortalController::class, 'show'])->name('show');
+        Route::post('tickets', [PortalController::class, 'store'])
+            ->middleware('throttle:portal')
+            ->name('tickets.store');
     });
 
     // Signed by the mail provider rather than a user token.
