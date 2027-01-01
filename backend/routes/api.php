@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\V1\CustomerController;
 use App\Http\Controllers\Api\V1\InvitationAcceptanceController;
 use App\Http\Controllers\Api\V1\MessageAttachmentController;
 use App\Http\Controllers\Api\V1\NotificationController;
+use App\Http\Controllers\Api\V1\NotificationPreferenceController;
 use App\Http\Controllers\Api\V1\ProfileController;
 use App\Http\Controllers\Api\V1\SlaPolicyController;
 use App\Http\Controllers\Api\V1\TagController;
@@ -48,6 +49,8 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
 
     Route::middleware('auth:sanctum')->group(function () {
         Route::patch('profile', [ProfileController::class, 'update'])->name('profile.update');
+        Route::get('profile/notifications', [NotificationPreferenceController::class, 'show'])->name('profile.notifications.show');
+        Route::put('profile/notifications', [NotificationPreferenceController::class, 'update'])->name('profile.notifications.update');
         Route::put('profile/password', [ProfileController::class, 'password'])
             ->middleware('throttle:auth')
             ->name('profile.password');

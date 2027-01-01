@@ -96,6 +96,7 @@ touch database/database.sqlite
 php artisan migrate --seed   # includes demo data
 php artisan serve            # http://localhost:8000
 php artisan schedule:work    # SLA breach check every minute, auto-close every hour
+php artisan queue:work      # sends queued emails (invitations, ticket notifications)
 
 # Web app (new terminal)
 cd frontend
@@ -127,6 +128,8 @@ All endpoints are prefixed with `/api/v1` and return JSON. Authenticated routes 
 | POST | `/notifications/{id}/read` | Mark one notification as read |
 | POST | `/notifications/read-all` | Mark every notification as read |
 | PUT | `/profile/password` | Change password and sign out other devices |
+| GET | `/profile/notifications` | Which notifications also reach you by email |
+| PUT | `/profile/notifications` | Turn email on or off for one or more kinds of notification |
 | GET | `/workspaces` | Workspaces you belong to |
 | POST | `/workspaces` | Create a workspace |
 | GET | `/workspaces/{slug}` | Workspace details |
